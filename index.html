@@ -170,7 +170,25 @@
   #pmCancel { background:none; color:#b3b3b3; }
   #pmCancel:hover { color:#fff; }
   #pmDone { background:#fff; color:#000; display:none; }
-
+  #editBack { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center; z-index:70; }
+  #editBox { position:relative; width:min(524px,92vw); background:#282828; border-radius:8px; padding:24px; box-shadow:0 16px 40px rgba(0,0,0,.6); }
+  #editBox h2 { font-size:24px; margin:0 0 20px; }
+  #edClose { position:absolute; top:16px; right:16px; background:#3e3e3e; width:36px; height:36px; padding:0; }
+  .ed-grid { display:flex; gap:16px; }
+  .ed-cover { position:relative; width:180px; height:180px; flex-shrink:0; border-radius:4px; background:#333 center/cover; display:flex; align-items:center; justify-content:center; color:#7a7a7a; cursor:pointer; overflow:hidden; box-shadow:0 4px 60px rgba(0,0,0,.5); }
+  .ed-ic svg { width:64px; height:64px; }
+  .ed-over { position:absolute; inset:0; background:rgba(0,0,0,.7); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; font-size:14px; opacity:0; transition:.15s; }
+  .ed-cover:hover .ed-over { opacity:1; }
+  .ed-fields { flex:1; display:flex; flex-direction:column; gap:16px; min-width:0; }
+  .ed-fields input, .ed-fields textarea { background:#3e3e3e; border:1px solid transparent; border-radius:4px; color:#fff; font:inherit; font-size:14px; padding:10px 12px; outline:0; width:100%; }
+  .ed-fields input:focus, .ed-fields textarea:focus { border-color:#fff; }
+  .ed-fields textarea { flex:1; resize:none; }
+  .ed-foot { display:flex; justify-content:space-between; align-items:center; margin-top:16px; }
+  .ed-priv { display:flex; align-items:center; gap:8px; background:none; border:1px solid #727272; color:#fff; border-radius:500px; padding:8px 16px; font-weight:700; font-size:14px; cursor:pointer; }
+  .ed-priv:hover { border-color:#fff; }
+  .ed-save { background:#fff; color:#000; border:0; border-radius:500px; padding:14px 32px; font-weight:700; font-size:16px; cursor:pointer; }
+  .ed-save:hover { transform:scale(1.04); }
+  .ed-note { color:#b3b3b3; font-size:12px; margin:16px 0 0; }
   #toast { position:fixed; bottom:110px; left:50%; transform:translateX(-50%); background:var(--green); color:#000; padding:10px 18px; border-radius:6px; font-weight:600; font-size:14px; display:none; z-index:60; max-width:80vw; }
   #toast.err { background:#ff6b6b; }
 
@@ -256,7 +274,28 @@
   <div id="scBox"></div>
   <div id="spBox"><div id="spHost"></div></div>
 </div>
-
+<div id="editBack">
+  <div id="editBox">
+    <button class="ibtn" id="edClose" title="Bezárás"></button>
+    <h2>Részletek szerkesztése</h2>
+    <div class="ed-grid">
+      <div class="ed-cover" id="edCover" title="Kép kiválasztása">
+        <span class="ed-ic"></span>
+        <div class="ed-over"><span id="edPen"></span>Kép kiválasztása</div>
+      </div>
+      <div class="ed-fields">
+        <input id="edName" maxlength="100" placeholder="Név">
+        <textarea id="edDesc" placeholder="Írj leírást (nem kötelező)"></textarea>
+      </div>
+    </div>
+    <div class="ed-foot">
+      <button class="ed-priv" id="edPriv"><span id="edPrivIc"></span><span id="edPrivTxt">Legyen privát</span></button>
+      <button class="ed-save" id="edSave">Mentés</button>
+    </div>
+    <p class="ed-note">A kép csak ebben a böngészőben tárolódik. Ügyelj arra, hogy legyen jogosultságod feltölteni a képet.</p>
+  </div>
+</div>
+<input type="file" id="edFile" accept="image/*" hidden>
 <input type="file" id="file" accept="audio/*,.mp3,.flac,.m4a,.aac,.ogg,.opus,.wav" multiple hidden>
 <audio id="audio"></audio>
 <div id="menu"></div>
@@ -303,6 +342,7 @@ const ICON = {
   sidebar: S('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>')
 };
 ICON.noteAdd = ICON.note;
+ICON.lock = S('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>');
 ICON.heartSq = '<span class="hsq">' + ICON.heart + '</span>';
 
 $('shuffle').innerHTML = ICON.shuffle;
@@ -319,6 +359,9 @@ $('iPmPlus').innerHTML = ICON.plus;
 $('collapseBtn').innerHTML = ICON.sidebar;
 $('libSearchBtn').innerHTML = ICON.search;
 $('qClose').innerHTML = ICON.close;
+$('edClose').innerHTML = ICON.close;
+$('edPen').innerHTML = ICON.pencil;
+$('edPrivIc').innerHTML = ICON.lock;
 
 /* ---------- tárolás (IndexedDB) ---------- */
 const DB = {
@@ -394,6 +437,10 @@ function makeCover(t, size) {
 function plCover(p, size) {
   const d = document.createElement('div');
   d.className = 'cover ' + size;
+  if (p.image) {
+    d.style.background = `url("${p.image}") center/cover`;
+    return d;
+  }
   if (isFav(p)) {
     d.style.background = 'linear-gradient(135deg,#450af5,#8e8ee5)';
     d.innerHTML = ICON.heart;
@@ -465,14 +512,67 @@ async function createPlaylist(open) {
   render();
   return p;
 }
-async function editPlaylist(id) {
+let ed = null;
+function editPlaylist(id) {
   const p = playlists.find(x => x.id === id);
-  const name = prompt('Gyűjtemény neve:', p.name);
-  if (!name || !name.trim()) return;
-  p.name = name.trim();
-  await DB.put('playlists', p);
+  if (!p) return;
+  ed = { id, image: p.image || null, priv: !!p.private };
+  $('edName').value = p.name;
+  $('edDesc').value = p.desc || '';
+  renderEdCover();
+  renderEdPriv();
+  $('editBack').style.display = 'flex';
+  setTimeout(() => $('edName').focus(), 0);
+}
+function closeEdit() { ed = null; $('editBack').style.display = 'none'; }
+function renderEdCover() {
+  const c = $('edCover');
+  c.style.backgroundImage = ed.image ? `url("${ed.image}")` : 'none';
+  c.querySelector('.ed-ic').innerHTML = ed.image ? '' : ICON.note;
+}
+function renderEdPriv() { $('edPrivTxt').textContent = ed.priv ? 'Legyen nyilvános' : 'Legyen privát'; }
+function fileToSquare(file, size) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(img.width, img.height);
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('A kép nem olvasható.')); };
+    img.src = url;
+  });
+}
+async function saveEdit() {
+  if (!ed) return;
+  const p = playlists.find(x => x.id === ed.id);
+  const name = $('edName').value.trim();
+  if (!name) { toast('Adj nevet a gyűjteménynek.', true); return; }
+  p.name = name;
+  p.desc = $('edDesc').value.trim();
+  p.private = ed.priv;
+  if (ed.image) p.image = ed.image; else delete p.image;
+  try { await DB.put('playlists', p); } catch (e) { toast('Mentési hiba: ' + e.message, true); return; }
+  closeEdit();
   render();
 }
+$('edCover').onclick = () => $('edFile').click();
+$('edFile').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f || !ed) return;
+  try { ed.image = await fileToSquare(f, 400); renderEdCover(); }
+  catch (err) { toast(err.message, true); }
+};
+$('edPriv').onclick = () => { ed.priv = !ed.priv; renderEdPriv(); };
+$('edSave').onclick = saveEdit;
+$('edClose').onclick = closeEdit;
+$('editBack').addEventListener('click', e => { if (e.target === $('editBack')) closeEdit(); });
+$('edName').addEventListener('keydown', e => { if (e.key === 'Enter') saveEdit(); });
 async function deletePlaylist(id) {
   const p = playlists.find(x => x.id === id);
   if (!confirm('Törlöd a gyűjteményt: ' + p.name + '? (A számok a könyvtárban maradnak, keresésben megtalálod őket.)')) return;
@@ -741,7 +841,7 @@ $('addBtn').onclick = e => {
 };
 document.addEventListener('click', e => {
   hideMenu();
-  if (pm && !$('plModal').contains(e.target)) closeModal();
+  if (pm && !e.composedPath().includes($('plModal'))) closeModal();
 });
 
 /* ---------- bal sáv ---------- */
@@ -877,11 +977,10 @@ function renderMain() {
   const pl = playlists.find(p => p.id === view);
   if (pl) {
     const ids = pl.ids.filter(id => byId(id));
-    if (ids.length) section(c, pl.name, ids.map(id => makeCard(byId(id), ids, false)));
-    else {
-      const h = document.createElement('h1'); h.textContent = pl.name; c.appendChild(h);
-      note(c, 'Ez a gyűjtemény üres. Keress egy számot fent, és a + gombbal add hozzá.');
-    }
+    const h = document.createElement('h1'); h.textContent = pl.name; c.appendChild(h);
+    if (pl.desc) note(c, pl.desc);
+    if (ids.length) section(c, '', ids.map(id => makeCard(byId(id), ids, false)));
+    else note(c, 'Ez a gyűjtemény üres. Keress egy számot fent, és a + gombbal add hozzá.');
     return;
   }
 
@@ -1264,7 +1363,7 @@ document.addEventListener('keydown', e => {
       return;
     }
   }
-  if (e.key === 'Escape') { hideMenu(); closeModal(); }
+  if (e.key === 'Escape') { hideMenu(); closeModal(); closeEdit(); }
   if (e.code === 'Space' && !typing(e.target)) { e.preventDefault(); $('play').click(); }
 });
 
