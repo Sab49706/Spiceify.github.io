@@ -198,7 +198,18 @@
   .ed-save { background:#fff; color:#000; border:0; border-radius:500px; padding:14px 32px; font-weight:700; font-size:16px; cursor:pointer; }
   .ed-save:hover { transform:scale(1.04); }
   .ed-note { color:#b3b3b3; font-size:12px; margin:16px 0 0; }
-
+  .sh { display:flex; align-items:baseline; justify-content:space-between; margin:0 0 16px; }
+  .sh h1 { margin:0; }
+  .sh button { background:none; border:0; color:var(--muted); font-weight:700; font-size:14px; cursor:pointer; }
+  .sh button:hover { color:#fff; text-decoration:underline; }
+  .hsec + .hsec { margin-top:32px; }
+  .hrow { grid-template-rows:auto; grid-auto-rows:0; row-gap:0; overflow:hidden; }
+  .hrow.open { grid-auto-rows:auto; row-gap:16px; }
+  .card .play { border:0; padding:0; cursor:pointer; }
+  .card .play.on { opacity:1; transform:none; }
+  .rc { position:relative; flex-shrink:0; display:flex; }
+  .rplay { position:absolute; inset:0; background:rgba(0,0,0,.55); border:0; color:#fff; border-radius:4px; display:none; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .row:hover .rplay, .rplay.on { display:flex; }
   #toast { position:fixed; bottom:110px; left:50%; transform:translateX(-50%); background:var(--green); color:#000; padding:10px 18px; border-radius:6px; font-weight:600; font-size:14px; display:none; z-index:80; max-width:80vw; }
   #toast.err { background:#ff6b6b; }
 
@@ -1024,12 +1035,88 @@ function goHome() {
   document.querySelector('main').scrollTop = 0;
 }
 $('logo').onclick = goHome;
+/* ---------- lejátszás gomb a gyűjteményeken, hallgatási előzmények ---------- */
+function plIdsNow(p) {
+  return p.ext ? (extItems[p.ext.pid] || []).filter(id => byId(id)) : p.ids.filter(id => byId(id));
+}
+function isPlayingPl(p) {
+  const ids = plIdsNow(p);
+  return playing && qi >= 0 && ids.length > 0 && queue.length === ids.length && ids.every((x, i) => queue[i] === x);
+}
+async function togglePlayPlaylist(p) {
+  const ids = await playlistIds(p);
+  if (!ids.length) { toast('Ez a lista üres.', true); return; }
+  const same = qi >= 0 && queue.length === ids.length && ids.every((x, i) => queue[i] === x);
+  if (same) { if (playing) E[eng].pause(); else E[eng].play(); return; }
+  const start = (shuffle && ids.length > 1) ? ids[Math.floor(Math.random() * ids.length)] : ids[0];
+  playTrack(start, ids);
+}
+function paintPlayBtn(b) {
+  const on = isPlayingPl(b._pl);
+  b.innerHTML = on ? ICON.pause : ICON.play;
+  b.classList.toggle('on', on);
+}
+function playBtn(p, cls) {
+  const b = document.createElement('button');
+  b.className = cls;
+  b.title = 'Lejátszás';
+  b._pl = p;
+  b.onclick = e => { e.stopPropagation(); togglePlayPlaylist(p); };
+  paintPlayBtn(b);
+  return b;
+}
+function syncPlBtns() {
+  document.querySelectorAll('button.play, button.rplay').forEach(b => { if (b._pl) paintPlayBtn(b); });
+}
 
+let playHist = (() => { try { return JSON.parse(localStorage.getItem('spx_hist') || '[]'); } catch { return []; } })();
+function recordPlay(t) {
+  const k = t.sig || t.id;
+  playHist = playHist.filter(h => h.k !== k);
+  playHist.unshift({ k, source: t.source || 'local', ref: t.ref || null, title: t.title, artist: t.artist, thumb: t.thumb || '' });
+  playHist = playHist.slice(0, 60);
+  try { localStorage.setItem('spx_hist', JSON.stringify(playHist)); } catch {}
+}
+function historyTracks() {
+  const out = [], seen = new Set();
+  for (const h of playHist) {
+    let t = tracks.find(x => (x.sig || x.id) === h.k);
+    if (!t && h.source !== 'local' && h.ref) t = makeWebTrack({ source: h.source, ref: h.ref, title: h.title, artist: h.artist, thumb: h.thumb });
+    if (!t || seen.has(t.id)) continue;
+    seen.add(t.id);
+    out.push(t);
+    if (out.length >= 24) break;
+  }
+  return out;
+}
+const rowOpen = new Set();
+function rowSection(c, title, nodes) {
+  const wrap = document.createElement('div');
+  wrap.className = 'hsec';
+  const sh = document.createElement('div');
+  sh.className = 'sh';
+  sh.innerHTML = '<h1></h1><button></button>';
+  sh.querySelector('h1').textContent = title;
+  const g = document.createElement('div');
+  g.className = 'grid hrow';
+  nodes.forEach(n => g.appendChild(n));
+  const btn = sh.querySelector('button');
+  const paint = () => { g.classList.toggle('open', rowOpen.has(title)); btn.textContent = rowOpen.has(title) ? 'Kevesebb' : 'Összes'; };
+  btn.onclick = () => { if (rowOpen.has(title)) rowOpen.delete(title); else rowOpen.add(title); paint(); };
+  paint();
+  wrap.appendChild(sh);
+  wrap.appendChild(g);
+  c.appendChild(wrap);
+}
 function plRow(p) {
   const row = document.createElement('div');
   row.className = 'row' + (view === p.id ? ' active' : '');
   row.title = p.name;
-  row.appendChild(plCover(p, 'sm'));
+  const rc = document.createElement('div');
+  rc.className = 'rc';
+  rc.appendChild(plCover(p, 'sm'));
+  rc.appendChild(playBtn(p, 'rplay'));
+  row.appendChild(rc);
   const info = document.createElement('div');
   info.className = 'info';
   info.innerHTML = '<div class="t"></div><div class="a"></div>';
@@ -1084,6 +1171,7 @@ function extCard(it) {
   hb.classList.toggle('on', saved);
   hb.title = saved ? 'Eltávolítás a gyűjteményemből' : 'Hozzáadás a gyűjteményemhez';
   hb.onclick = e => { e.stopPropagation(); toggleSaveExt(it.pid); };
+  card.appendChild(playBtn(findExt(it.pid) || { name: it.name, ext: { src: 'youtube', pid: it.pid }, ids: [] }, 'play'));
   card.onclick = () => openExt(it.pid);
   card.oncontextmenu = e => extMenu(e, it);
   return card;
@@ -1095,6 +1183,7 @@ function plCard(p) {
   card.insertAdjacentHTML('beforeend', '<div class="t"></div><div class="a"></div>');
   card.querySelector('.t').textContent = p.name;
   card.querySelector('.a').textContent = p.ext ? 'Műsorlista • ' + (p.artist || 'YouTube') : 'Gyűjtemény • ' + p.ids.length + ' szám';
+  card.appendChild(playBtn(p, 'play'));
   card.onclick = () => openPlaylist(p.id);
   card.oncontextmenu = e => playlistMenu(e, p);
   return card;
@@ -1151,8 +1240,8 @@ function renderMainInner() {
 
   // főoldal
   const vis = visiblePlaylists();
-  const recent = tracks.slice().sort((a, b) => b.added - a.added).slice(0, 12).map(t => t.id);
-  if (!vis.length && !recent.length) {
+  const hist = historyTracks();
+  if (!vis.length && !hist.length) {
     const e = document.createElement('div');
     e.className = 'empty';
     e.innerHTML = '<p>Még nincs zene. Keress egy számot fent, vagy adj hozzá zenét a gépedről (a fájlokat ide is húzhatod).</p><button class="wbtn">Zenék hozzáadása</button>';
@@ -1160,8 +1249,9 @@ function renderMainInner() {
     c.appendChild(e);
     return;
   }
-  if (vis.length) section(c, 'Gyűjteményeid', vis.map(plCard));
-  if (recent.length) section(c, 'Nemrég hozzáadott', recent.map(id => makeCard(byId(id), recent)));
+  const hids = hist.map(t => t.id);
+  if (hist.length) rowSection(c, 'Legutóbb hallgatott', hist.map(t => makeCard(t, hids)));
+  if (vis.length) rowSection(c, 'Gyűjteményeid', vis.map(plCard));
 }
 
 /* ---------- gyűjtemény oldal ---------- */
@@ -1603,7 +1693,7 @@ function showBox(id) {
   e.style.display = id ? 'block' : 'none';
   e.classList.toggle('vis', SHOW_SPOTIFY && id === 'spBox');
 }
-function setPlaying(b) { playing = b; $('play').innerHTML = b ? ICON.pause : ICON.play; syncPlBtn(); }
+function setPlaying(b) { playing = b; $('play').innerHTML = b ? ICON.pause : ICON.play; syncPlBtn(); syncPlBtns(); }
 function setTime(c, d) {
   curPos = c || 0;
   $('cur').textContent = fmt(curPos);
@@ -1739,6 +1829,7 @@ function playTrack(id, list) {
 async function loadCurrent() {
   const t = byId(curId());
   if (!t) return;
+  recordPlay(t);
   const name = t.source || 'local';
   const old = eng; eng = name;
   if (old && old !== name) E[old].pause();
