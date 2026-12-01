@@ -263,6 +263,13 @@
   .tbtn:hover { color:#fff; transform:scale(1.04); }
   .wbtn.big { padding:12px 32px; font-size:16px; }
   .right-pad { width:auto; min-width:200px; }
+    .au-otp { display:flex; gap:8px; margin:0 0 20px; }
+  .au-otp-i { flex:1; min-width:0; max-width:48px; height:56px; text-align:center; font-size:22px; background:#121212; border:1px solid #727272; border-radius:4px; color:#fff; outline:0; padding:0; }
+  .au-otp-i:focus { border-color:#fff; box-shadow:0 0 0 1px #fff; }
+  .au-pill { background:none; border:1px solid #727272; color:#fff; border-radius:500px; padding:6px 16px; font-weight:700; font-size:14px; cursor:pointer; margin-bottom:20px; }
+  .au-pill:hover:not(:disabled) { border-color:#fff; transform:scale(1.03); }
+  .au-pill:disabled { opacity:.6; cursor:default; }
+  .au-err.info { color:#b3b3b3; }
   #toast { position:fixed; bottom:110px; left:50%; transform:translateX(-50%); background:var(--green); color:#000; padding:10px 18px; border-radius:6px; font-weight:600; font-size:14px; display:none; z-index:100; max-width:80vw; }
   #toast.err { background:#ff6b6b; }
 
@@ -428,8 +435,8 @@
 
     <div class="au-pg" id="pgLogin1">
       <h2 class="au-h big">Üdv újra itt!</h2>
-      <label class="au-l" for="liUser">Felhasználónév</label>
-      <input class="au-i" id="liUser" maxlength="20" autocomplete="username">
+      <label class="au-l" for="liEmail">E-mail</label>
+      <input class="au-i" id="liEmail" type="email" autocomplete="email">
       <div class="au-err"></div>
       <button class="au-go" id="liNext">Folytatás</button>
       <div class="au-sub">Még nincs fiókod?</div>
@@ -439,8 +446,8 @@
     <div class="au-pg" id="pgLogin2">
       <button class="au-back" data-back="pgLogin1"></button>
       <h2 class="au-h">Bejelentkezés jelszóval</h2>
-      <label class="au-l" for="liUser2">Felhasználónév</label>
-      <input class="au-i" id="liUser2" maxlength="20" autocomplete="username">
+      <label class="au-l" for="liEmail2">E-mail</label>
+      <input class="au-i" id="liEmail2" type="email" autocomplete="email">
       <label class="au-l" for="liPass" style="margin-top:16px">Jelszó</label>
       <div class="au-pw"><input class="au-i" id="liPass" type="password" autocomplete="current-password"><button class="au-eye" type="button" data-eye="liPass"></button></div>
       <div class="au-err"></div>
@@ -449,9 +456,8 @@
 
     <div class="au-pg" id="pgSign1">
       <h2 class="au-h big">Regisztrálj a zenehallgatás elindításához</h2>
-      <label class="au-l" for="suUser">Felhasználónév</label>
-      <input class="au-i" id="suUser" maxlength="20" placeholder="pl. szabi123" autocomplete="username">
-      <div class="au-hint">3–20 karakter: betű, szám, _ . - Ezzel találnak meg a barátaid.</div>
+      <label class="au-l" for="suEmail">E-mail-cím</label>
+      <input class="au-i" id="suEmail" type="email" placeholder="nev@domain.com" autocomplete="email">
       <div class="au-err"></div>
       <button class="au-go" id="suNext1">Következő</button>
       <div class="au-sub">Már van fiókod?</div>
@@ -476,8 +482,20 @@
       <h2 class="au-hd">Mesélj magadról</h2>
       <label class="au-l" for="suName">Név<small>Ez a név fog megjelenni a profilodon</small></label>
       <input class="au-i" id="suName" maxlength="40" autocomplete="nickname">
+      <label class="au-l" for="suUser" style="margin-top:16px">Felhasználónév<small>Ezzel is megtalálnak a barátaid</small></label>
+      <input class="au-i" id="suUser" maxlength="20" placeholder="pl. szabi123" autocomplete="username">
+      <div class="au-hint">3–20 karakter: betű, szám, _ . -</div>
       <div class="au-err"></div>
       <button class="au-go" id="suGo">Regisztráció</button>
+    </div>
+
+    <div class="au-pg" id="pgCode">
+      <button class="au-back" data-back="auto"></button>
+      <h2 class="au-h">Add meg az e-mail-címedre (<span id="codeTo"></span>) küldött kódot</h2>
+      <div class="au-otp" id="otpBox"></div>
+      <button class="au-pill" id="codeResend">Kód újraküldése</button>
+      <div class="au-err"></div>
+      <button class="au-go" id="codeGo">Következő</button>
     </div>
   </div>
 </div>
@@ -501,8 +519,6 @@ const SB_URL = 'https://brblhsqedwqgjoywzenr.supabase.co';
 const SB_KEY = 'sb_publishable_Hs_naoJhtd26HcoiUkhVXA_AkEG9vl4';
 
 const FAV = 'Kedvelt Dalok';
-const AUTH_MAIL = 'IDE-A-GMAIL-NEVED';   // az erre a célra készített Gmail cím neve, a @gmail.com nélkül (pl. spiceify.baratok)
-const toEmail = n => AUTH_MAIL + '+' + n.trim().toLowerCase() + '@gmail.com';
 const SB_BASE = SB_URL.trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
 const CLOUD_OK = /^https:\/\/.+/.test(SB_BASE) && SB_KEY.trim().length > 20 && !!(window.supabase && window.supabase.createClient);
 const sb = CLOUD_OK ? window.supabase.createClient(SB_BASE, SB_KEY.trim(), { auth: { persistSession: true, autoRefreshToken: true } }) : null;
@@ -825,21 +841,27 @@ async function maybeLegacyImport() {
 
 /* ---------- fiók: belépés, regisztráció ---------- */
 const sanitizeName = s => (s || '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 20);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const USER_RE = /^[A-Za-z0-9_.-]{3,20}$/;
+const OTP_LEN = 6;   // ugyanennyi legyen a Supabase-ben az "Email OTP Length" (Authentication → Sign In / Providers → Email)
 let authPage = 'pgLogin1';
-const authData = { user: '', pass: '' };
+const authData = { email: '', pass: '', from: 'pgLogin1' };
+let resendTimer = null, resendLeft = 0, verifying = false;
 
-function auErr(msg) {
-  document.querySelectorAll('.au-err').forEach(e => { e.textContent = ''; });
+function auErr(msg, info) {
+  document.querySelectorAll('.au-err').forEach(e => { e.textContent = ''; e.classList.remove('info'); });
   const pg = $(authPage), e = pg && pg.querySelector('.au-err');
-  if (e) e.textContent = msg || '';
+  if (e) { e.textContent = msg || ''; e.classList.toggle('info', !!info); }
 }
 function authGo(page) {
   authPage = page;
   document.querySelectorAll('.au-pg').forEach(p => { p.style.display = p.id === page ? 'block' : 'none'; });
   auErr('');
-  const f = { pgLogin1: 'liUser', pgLogin2: 'liPass', pgSign1: 'suUser', pgSign2: 'suPass', pgSign3: 'suName' }[page];
-  setTimeout(() => { const el = $(f); if (el) el.focus(); }, 30);
+  const f = { pgLogin1: 'liEmail', pgLogin2: 'liPass', pgSign1: 'suEmail', pgSign2: 'suPass', pgSign3: 'suName' }[page];
+  setTimeout(() => {
+    const el = f ? $(f) : (page === 'pgCode' ? $('otpBox').firstElementChild : null);
+    if (el) el.focus();
+  }, 30);
 }
 function showAuth(mode) {
   $('authCfg').textContent = CLOUD_OK ? '' : 'A felhőmentés még nincs beállítva: töltsd ki az index.html tetején az SB_URL és SB_KEY értékét.';
@@ -848,43 +870,136 @@ function showAuth(mode) {
 }
 function hideAuth() { $('authBack').style.display = 'none'; }
 
+function maskEmail(e) {
+  const parts = e.split('@'), l = parts[0], d = parts[1] || '';
+  const ml = l.length <= 2 ? l.charAt(0) + '*' : l.charAt(0) + '*'.repeat(l.length - 2) + l.charAt(l.length - 1);
+  const dot = d.indexOf('.');
+  const name = dot > 0 ? d.slice(0, dot) : d, rest = dot > 0 ? d.slice(dot) : '';
+  const md = name.length <= 2 ? name.charAt(0) + '*' : name.charAt(0) + '*' + name.charAt(name.length - 1);
+  return ml + '@' + md + rest;
+}
+function friendlyErr(e) {
+  const m = (e && e.message) || String(e);
+  if (/invalid login credentials/i.test(m)) return 'Hibás e-mail-cím vagy jelszó.';
+  if (/token has expired|otp/i.test(m)) return 'Hibás vagy lejárt kód. Kérj újat.';
+  if (/rate limit|too many|for security purposes/i.test(m)) return 'Túl sok próbálkozás. Várj egy kicsit, aztán próbáld újra.';
+  if (/not authorized|error sending/i.test(m)) return 'A megerősítő levél küldése nem sikerült (a Supabase egyedi SMTP beállítása hiányzik vagy hibás).';
+  if (/already registered/i.test(m)) return 'Ehhez az e-mail-címhez már tartozik fiók.';
+  return m;
+}
+
+// megerősítő kód
+const getCode = () => [...$('otpBox').children].map(c => c.value).join('');
+function buildOtp() {
+  const box = $('otpBox');
+  box.innerHTML = '';
+  for (let i = 0; i < OTP_LEN; i++) {
+    const inp = document.createElement('input');
+    inp.className = 'au-otp-i';
+    inp.maxLength = 1;
+    inp.inputMode = 'numeric';
+    inp.autocomplete = i === 0 ? 'one-time-code' : 'off';
+    inp.addEventListener('input', () => {
+      inp.value = inp.value.replace(/\D/g, '').slice(-1);
+      if (inp.value && inp.nextElementSibling) inp.nextElementSibling.focus();
+      if (getCode().length === OTP_LEN) verifyCode();
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !inp.value && inp.previousElementSibling) inp.previousElementSibling.focus();
+      else if (e.key === 'Enter') verifyCode();
+    });
+    inp.addEventListener('paste', e => {
+      const t = ((e.clipboardData && e.clipboardData.getData('text')) || '').replace(/\D/g, '').slice(0, OTP_LEN);
+      if (!t) return;
+      e.preventDefault();
+      [...box.children].forEach((c, k) => { c.value = t[k] || ''; });
+      box.children[Math.min(t.length, OTP_LEN - 1)].focus();
+      if (t.length === OTP_LEN) verifyCode();
+    });
+    box.appendChild(inp);
+  }
+}
+function startResendCountdown(n) {
+  clearInterval(resendTimer);
+  resendLeft = n;
+  const b = $('codeResend');
+  const paint = () => { b.disabled = resendLeft > 0; b.textContent = resendLeft > 0 ? 'Kód újraküldése (' + resendLeft + ')' : 'Kód újraküldése'; };
+  paint();
+  resendTimer = setInterval(() => { resendLeft--; paint(); if (resendLeft <= 0) clearInterval(resendTimer); }, 1000);
+}
+function showCode(from, msg) {
+  authData.from = from;
+  $('codeTo').textContent = maskEmail(authData.email);
+  buildOtp();
+  authGo('pgCode');
+  if (msg) auErr(msg, true);
+  startResendCountdown(60);
+}
+async function verifyCode() {
+  if (verifying) return;
+  const code = getCode();
+  if (code.length !== OTP_LEN) { auErr('Add meg a ' + OTP_LEN + ' számjegyű kódot.'); return; }
+  verifying = true; $('codeGo').disabled = true;
+  try {
+    const { data, error } = await sb.auth.verifyOtp({ email: authData.email, token: code, type: 'signup' });
+    if (error) throw error;
+    if (!data || !data.user) throw new Error('A megerősítés nem sikerült.');
+    await startSession(data.user);
+  } catch (e) {
+    auErr(friendlyErr(e));
+    [...$('otpBox').children].forEach(c => { c.value = ''; });
+    if ($('otpBox').firstElementChild) $('otpBox').firstElementChild.focus();
+  } finally {
+    verifying = false; $('codeGo').disabled = false;
+  }
+}
+async function resendCode() {
+  if (resendLeft > 0) return;
+  try {
+    const { error } = await sb.auth.resend({ type: 'signup', email: authData.email });
+    if (error) throw error;
+    auErr('Új kódot küldtünk.', true);
+    startResendCountdown(60);
+  } catch (e) { auErr(friendlyErr(e)); }
+}
+
+// belépés
 function loginNext() {
-  const u = $('liUser').value.trim();
-  if (!USER_RE.test(u)) { auErr('Add meg a felhasználónevedet (3–20 karakter: betű, szám, _ . -).'); return; }
-  $('liUser2').value = u;
+  const e = $('liEmail').value.trim();
+  if (!EMAIL_RE.test(e)) { auErr('Adj meg egy érvényes e-mail-címet.'); return; }
+  $('liEmail2').value = e;
   authGo('pgLogin2');
 }
 async function loginGo() {
   if (!CLOUD_OK) { auErr('A felhőmentés nincs beállítva.'); return; }
-  const u = $('liUser2').value.trim(), p = $('liPass').value;
-  if (!USER_RE.test(u) || !p) { auErr('Add meg a felhasználónevet és a jelszót.'); return; }
+  const em = $('liEmail2').value.trim(), p = $('liPass').value;
+  if (!EMAIL_RE.test(em) || !p) { auErr('Add meg az e-mail-címet és a jelszót.'); return; }
   $('liGo').disabled = true;
   try {
-    const { data, error } = await sb.auth.signInWithPassword({ email: toEmail(u), password: p });
-    if (error) throw new Error(error.message === 'Invalid login credentials' ? 'Hibás felhasználónév vagy jelszó.' : error.message);
+    const { data, error } = await sb.auth.signInWithPassword({ email: em, password: p });
+    if (error) {
+      if (/not confirmed/i.test(error.message)) {
+        authData.email = em;
+        try { await sb.auth.resend({ type: 'signup', email: em }); } catch {}
+        showCode('pgLogin2', 'Az e-mail-címed még nincs megerősítve. Új kódot küldtünk.');
+        return;
+      }
+      throw error;
+    }
     await startSession(data.user);
   } catch (e) {
-    auErr(e.message || String(e));
+    auErr(friendlyErr(e));
   } finally {
     $('liGo').disabled = false;
   }
 }
-async function signup1() {
-  const u = $('suUser').value.trim();
-  if (!USER_RE.test(u)) { auErr('A felhasználónév 3–20 karakter lehet (betű, szám, _ . -).'); return; }
-  if (!CLOUD_OK) { auErr('A felhőmentés nincs beállítva.'); return; }
-  $('suNext1').disabled = true;
-  try {
-    const free = await sb.rpc('username_free', { n: u });
-    if (free.error) throw free.error;
-    if (!free.data) throw new Error('Ez a felhasználónév már foglalt.');
-    authData.user = u;
-    authGo('pgSign2');
-  } catch (e) {
-    auErr(e.message || String(e));
-  } finally {
-    $('suNext1').disabled = false;
-  }
+
+// regisztráció
+function signup1() {
+  const e = $('suEmail').value.trim();
+  if (!EMAIL_RE.test(e)) { auErr('Adj meg egy érvényes e-mail-címet.'); return; }
+  authData.email = e;
+  authGo('pgSign2');
 }
 function signup2() {
   const p = $('suPass').value;
@@ -893,18 +1008,30 @@ function signup2() {
   authGo('pgSign3');
 }
 async function signup3() {
-  const name = $('suName').value.trim().slice(0, 40) || authData.user;
+  if (!CLOUD_OK) { auErr('A felhőmentés nincs beállítva.'); return; }
+  const name = $('suName').value.trim(), user = $('suUser').value.trim();
+  if (!name) { auErr('Add meg a neved.'); return; }
+  if (!USER_RE.test(user)) { auErr('A felhasználónév 3–20 karakter lehet (betű, szám, _ . -).'); return; }
   $('suGo').disabled = true;
   try {
+    const free = await sb.rpc('username_free', { n: user });
+    if (free.error) throw free.error;
+    if (!free.data) throw new Error('Ez a felhasználónév már foglalt.');
     const { data, error } = await sb.auth.signUp({
-      email: toEmail(authData.user), password: authData.pass,
-      options: { data: { username: authData.user, display_name: name } }
+      email: authData.email, password: authData.pass,
+      options: { data: { username: user, display_name: name.slice(0, 40) } }
     });
     if (error) throw error;
-    if (!data.session) throw new Error('A Supabase-ben még be van kapcsolva az email megerősítés. Kapcsold ki: Authentication → Sign In / Providers → Email → Confirm email.');
-    await startSession(data.user);
+    if (data.user && data.user.identities && data.user.identities.length === 0) {
+      $('liEmail').value = authData.email;
+      authGo('pgLogin1');
+      auErr('Ehhez az e-mail-címhez már tartozik fiók. Jelentkezz be.');
+      return;
+    }
+    if (data.session) { await startSession(data.user); return; }   // ha az email megerősítés ki van kapcsolva
+    showCode('pgSign3', 'Küldtünk egy kódot az e-mail-címedre.');
   } catch (e) {
-    auErr(e.message || String(e));
+    auErr(friendlyErr(e));
   } finally {
     $('suGo').disabled = false;
   }
@@ -915,6 +1042,8 @@ $('liGo').onclick = loginGo;
 $('suNext1').onclick = signup1;
 $('suNext2').onclick = signup2;
 $('suGo').onclick = signup3;
+$('codeGo').onclick = verifyCode;
+$('codeResend').onclick = resendCode;
 $('toSignup').onclick = () => authGo('pgSign1');
 $('toLogin').onclick = () => authGo('pgLogin1');
 $('auClose').innerHTML = ICON.close;
@@ -922,7 +1051,10 @@ $('auClose').onclick = hideAuth;
 $('auLogo').onclick = hideAuth;
 $('hdrLogin').onclick = () => showAuth('login');
 $('hdrSignup').onclick = () => showAuth('signup');
-document.querySelectorAll('.au-back').forEach(b => { b.innerHTML = ICON.back; b.onclick = () => authGo(b.dataset.back); });
+document.querySelectorAll('.au-back').forEach(b => {
+  b.innerHTML = ICON.back;
+  b.onclick = () => authGo(b.dataset.back === 'auto' ? authData.from : b.dataset.back);
+});
 document.querySelectorAll('.au-eye').forEach(b => {
   b.innerHTML = ICON.eyeOff;
   b.onclick = () => {
@@ -931,9 +1063,8 @@ document.querySelectorAll('.au-eye').forEach(b => {
     b.innerHTML = show ? ICON.eye : ICON.eyeOff;
   };
 });
-[['liUser', loginNext], ['liUser2', loginGo], ['liPass', loginGo], ['suUser', signup1], ['suPass', signup2], ['suName', signup3]]
+[['liEmail', loginNext], ['liEmail2', loginGo], ['liPass', loginGo], ['suEmail', signup1], ['suPass', signup2], ['suName', signup3], ['suUser', signup3]]
   .forEach(([id, fn]) => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') fn(); }));
-
 function loadHist() {
   if (!me) { playHist = []; return; }
   try { playHist = JSON.parse(localStorage.getItem(histKey()) || '[]'); } catch { playHist = []; }
@@ -956,8 +1087,8 @@ async function startSession(user) {
   me.username = prof ? prof.username : 'ismeretlen';
   me.name = (prof && prof.display_name) || me.username;
   hideAuth();
-  ['liUser', 'liUser2', 'liPass', 'suUser', 'suPass', 'suName'].forEach(id => { $(id).value = ''; });
-  authData.user = ''; authData.pass = '';
+  ['liEmail', 'liEmail2', 'liPass', 'suEmail', 'suPass', 'suName', 'suUser'].forEach(id => { $(id).value = ''; });
+  authData.pass = ''; authData.email = '';
   loadHist();
   await loadData();
   updateAvatar();
