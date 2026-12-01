@@ -225,7 +225,44 @@
   .set-link { background:none; border:0; color:var(--muted); font-size:13px; cursor:pointer; text-decoration:underline; padding:0; margin-top:14px; display:block; }
   .set-link:hover { color:#fff; }
   .acc-name { font-size:20px; font-weight:700; }
-
+  /* belépés / regisztráció képernyők */
+  #authBack { background:#121212; align-items:flex-start; justify-content:center; overflow:auto; z-index:90; }
+  .au-wrap { width:min(324px,90vw); margin:7vh auto 40px; position:relative; }
+  .au-logo { display:flex; justify-content:center; margin-bottom:24px; cursor:pointer; color:var(--green); font-weight:800; font-size:28px; }
+  .au-logo img { height:56px; width:auto; display:block; }
+  .au-cfg { color:#ff7b7b; font-size:13px; text-align:center; margin-bottom:12px; }
+  .au-pg { display:none; }
+  .au-h { font-size:32px; font-weight:900; line-height:1.15; margin:0 0 32px; text-align:left; }
+  .au-h.big { font-size:44px; text-align:center; letter-spacing:-.5px; }
+  .au-l { display:block; font-weight:700; font-size:14px; margin:0 0 8px; }
+  .au-l small { display:block; font-weight:400; color:var(--muted); margin-top:2px; }
+  .au-i { width:100%; background:#121212; border:1px solid #727272; border-radius:4px; color:#fff; font:inherit; font-size:16px; padding:14px 12px; outline:0; }
+  .au-i:hover { border-color:#fff; }
+  .au-i:focus { border-color:#fff; box-shadow:0 0 0 1px #fff; }
+  .au-pw { position:relative; }
+  .au-pw .au-i { padding-right:48px; }
+  .au-eye { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:0; color:#b3b3b3; cursor:pointer; padding:8px; display:flex; }
+  .au-eye:hover { color:#fff; }
+  .au-hint { color:var(--muted); font-size:13px; margin-top:8px; }
+  .au-err { color:#ff7b7b; font-size:14px; min-height:20px; margin-top:12px; }
+  .au-go { width:100%; background:#1ed760; color:#000; border:0; border-radius:500px; padding:15px; font-weight:700; font-size:16px; cursor:pointer; margin-top:8px; }
+  .au-go:hover { background:#3be477; transform:scale(1.02); }
+  .au-go:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+  .au-sub { color:var(--muted); text-align:center; margin-top:56px; }
+  .au-link { display:block; margin:14px auto 0; background:none; border:0; color:#fff; font-weight:700; font-size:16px; cursor:pointer; }
+  .au-link:hover { text-decoration:underline; }
+  .au-back { background:none; border:0; color:#b3b3b3; cursor:pointer; padding:4px 0; margin:0 0 8px -6px; display:flex; }
+  .au-back:hover { color:#fff; }
+  .au-back svg { width:28px; height:28px; }
+  .au-prog { height:2px; background:#4d4d4d; margin:0 0 16px; }
+  .au-prog i { display:block; height:2px; background:#1ed760; }
+  .au-step { color:var(--muted); font-size:14px; margin-bottom:2px; }
+  .au-hd { font-size:18px; font-weight:800; margin:0 0 28px; }
+  .auth-btns { display:none; align-items:center; gap:8px; }
+  .tbtn { background:none; border:0; color:var(--muted); font-weight:700; font-size:16px; padding:8px 16px; cursor:pointer; }
+  .tbtn:hover { color:#fff; transform:scale(1.04); }
+  .wbtn.big { padding:12px 32px; font-size:16px; }
+  .right-pad { width:auto; min-width:200px; }
   #toast { position:fixed; bottom:110px; left:50%; transform:translateX(-50%); background:var(--green); color:#000; padding:10px 18px; border-radius:6px; font-weight:600; font-size:14px; display:none; z-index:100; max-width:80vw; }
   #toast.err { background:#ff6b6b; }
 
@@ -280,7 +317,13 @@
 <header>
   <div class="logo" id="logo" title="Főoldal"><img src="icon.png" alt="Spiceify" onerror="this.replaceWith(document.createTextNode('Spiceify'))"></div>
   <div class="search"><span id="iSearch"></span><input id="search" placeholder="Mit szeretnél lejátszani?"></div>
-  <div class="right-pad"><div class="avatar ro" id="avatar" title="Fiók">?</div></div>
+  <div class="right-pad">
+    <div id="authBtns" class="auth-btns">
+      <button class="tbtn" id="hdrSignup">Regisztráció</button>
+      <button class="wbtn big" id="hdrLogin">Bejelentkezés</button>
+    </div>
+    <div class="avatar" id="avatar" title="Fiók" style="display:none">?</div>
+  </div>
 </header>
 
 <aside id="lib">
@@ -378,19 +421,66 @@
 </div>
 
 <div id="authBack">
-  <div id="authBox">
-    <h2 id="authTitle">Belépés</h2>
-    <div class="set-status err" id="authCfg"></div>
-    <input class="set-i" id="auUser" placeholder="Felhasználónév (barátaid ezzel találnak meg)" maxlength="20" autocomplete="username" style="display:none">
-    <input class="set-i" id="auEmail" type="email" placeholder="Email" autocomplete="email">
-    <input class="set-i" id="auPass" type="password" placeholder="Jelszó (legalább 6 karakter)" autocomplete="current-password">
-    <div class="set-status" id="auStatus"></div>
-    <button class="ed-save" id="auGo" style="width:100%">Belépés</button>
-    <button class="set-link" id="auSwitch">Nincs fiókod? Regisztráció</button>
-    <button class="set-link" id="auGuest">Folytatás mentés nélkül</button>
+  <button class="ibtn" id="auClose" title="Bezárás" style="position:fixed;top:16px;right:16px"></button>
+  <div class="au-wrap">
+    <div class="au-logo" id="auLogo" title="Vissza a főoldalra"><img src="icon.png" alt="Spiceify" onerror="this.replaceWith(document.createTextNode('Spiceify'))"></div>
+    <div class="au-cfg" id="authCfg"></div>
+
+    <div class="au-pg" id="pgLogin1">
+      <h2 class="au-h big">Üdv újra itt!</h2>
+      <label class="au-l" for="liUser">Felhasználónév</label>
+      <input class="au-i" id="liUser" maxlength="20" autocomplete="username">
+      <div class="au-err"></div>
+      <button class="au-go" id="liNext">Folytatás</button>
+      <div class="au-sub">Még nincs fiókod?</div>
+      <button class="au-link" id="toSignup">Regisztráció</button>
+    </div>
+
+    <div class="au-pg" id="pgLogin2">
+      <button class="au-back" data-back="pgLogin1"></button>
+      <h2 class="au-h">Bejelentkezés jelszóval</h2>
+      <label class="au-l" for="liUser2">Felhasználónév</label>
+      <input class="au-i" id="liUser2" maxlength="20" autocomplete="username">
+      <label class="au-l" for="liPass" style="margin-top:16px">Jelszó</label>
+      <div class="au-pw"><input class="au-i" id="liPass" type="password" autocomplete="current-password"><button class="au-eye" type="button" data-eye="liPass"></button></div>
+      <div class="au-err"></div>
+      <button class="au-go" id="liGo">Bejelentkezés</button>
+    </div>
+
+    <div class="au-pg" id="pgSign1">
+      <h2 class="au-h big">Regisztrálj a zenehallgatás elindításához</h2>
+      <label class="au-l" for="suUser">Felhasználónév</label>
+      <input class="au-i" id="suUser" maxlength="20" placeholder="pl. szabi123" autocomplete="username">
+      <div class="au-hint">3–20 karakter: betű, szám, _ . - Ezzel találnak meg a barátaid.</div>
+      <div class="au-err"></div>
+      <button class="au-go" id="suNext1">Következő</button>
+      <div class="au-sub">Már van fiókod?</div>
+      <button class="au-link" id="toLogin">Bejelentkezés</button>
+    </div>
+
+    <div class="au-pg" id="pgSign2">
+      <div class="au-prog"><i style="width:50%"></i></div>
+      <button class="au-back" data-back="pgSign1"></button>
+      <div class="au-step">Lépés: 1/2</div>
+      <h2 class="au-hd">Adj meg egy jelszót</h2>
+      <label class="au-l" for="suPass">Jelszó</label>
+      <div class="au-pw"><input class="au-i" id="suPass" type="password" autocomplete="new-password"><button class="au-eye" type="button" data-eye="suPass"></button></div>
+      <div class="au-err"></div>
+      <button class="au-go" id="suNext2">Következő</button>
+    </div>
+
+    <div class="au-pg" id="pgSign3">
+      <div class="au-prog"><i style="width:100%"></i></div>
+      <button class="au-back" data-back="pgSign2"></button>
+      <div class="au-step">Lépés: 2/2</div>
+      <h2 class="au-hd">Mesélj magadról</h2>
+      <label class="au-l" for="suName">Név<small>Ez a név fog megjelenni a profilodon</small></label>
+      <input class="au-i" id="suName" maxlength="40" autocomplete="nickname">
+      <div class="au-err"></div>
+      <button class="au-go" id="suGo">Regisztráció</button>
+    </div>
   </div>
 </div>
-
 <div id="embed">
   <div id="ytBox"><div id="ytPlayer"></div></div>
   <div id="scBox"></div>
@@ -407,12 +497,15 @@ const seek = $('seek'), vol = $('vol');
 const YT_KEY = 'AIzaSyBeQOVd6oY91XuVjzq8PTl5ONQGbByL1ug';
 
 // Felhő (Supabase): Project Settings → API → "Project URL" és "anon public" kulcs. Az anon kulcs nyilvános lehet.
-const SB_URL = 'https://brblhsqedwqgjoywzenr.supabase.co/rest/v1/';
+const SB_URL = 'https://brblhsqedwqgjoywzenr.supabase.co';
 const SB_KEY = 'sb_publishable_Hs_naoJhtd26HcoiUkhVXA_AkEG9vl4';
 
 const FAV = 'Kedvelt Dalok';
-const CLOUD_OK = /^https:\/\/.+/.test(SB_URL) && SB_KEY.length > 20 && !!(window.supabase && window.supabase.createClient);
-const sb = CLOUD_OK ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
+const AUTH_MAIL = 'IDE-A-GMAIL-NEVED';   // az erre a célra készített Gmail cím neve, a @gmail.com nélkül (pl. spiceify.baratok)
+const toEmail = n => AUTH_MAIL + '+' + n.trim().toLowerCase() + '@gmail.com';
+const SB_BASE = SB_URL.trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+const CLOUD_OK = /^https:\/\/.+/.test(SB_BASE) && SB_KEY.trim().length > 20 && !!(window.supabase && window.supabase.createClient);
+const sb = CLOUD_OK ? window.supabase.createClient(SB_BASE, SB_KEY.trim(), { auth: { persistSession: true, autoRefreshToken: true } }) : null;
 
 /* ---------- ikonok ---------- */
 const S = (inner, fill) => `<svg viewBox="0 0 24 24" width="20" height="20" ${fill
@@ -451,6 +544,9 @@ const ICON = {
   clock: S('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')
 };
 ICON.noteAdd = ICON.note;
+ICON.back = S('<path d="m15 18-6-6 6-6"/>');
+ICON.eye = S('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>');
+ICON.eyeOff = S('<path d="M2 12s3.5-7 10-7c2 0 3.8.6 5.3 1.5"/><path d="M22 12s-3.5 7-10 7c-2 0-3.8-.6-5.3-1.5"/><path d="M3 3l18 18"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>');
 ICON.heartSq = '<span class="hsq">' + ICON.heart + '</span>';
 
 $('shuffle').innerHTML = ICON.shuffle;
@@ -729,67 +825,139 @@ async function maybeLegacyImport() {
 
 /* ---------- fiók: belépés, regisztráció ---------- */
 const sanitizeName = s => (s || '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 20);
-function auSt(msg, err) { const s = $('auStatus'); s.textContent = msg; s.className = 'set-status' + (err ? ' err' : ''); }
-function paintAuth() {
-  const signup = authMode === 'signup';
-  $('authTitle').textContent = signup ? 'Regisztráció' : 'Belépés';
-  $('auUser').style.display = signup ? '' : 'none';
-  $('auPass').autocomplete = signup ? 'new-password' : 'current-password';
-  $('auGo').textContent = signup ? 'Regisztráció' : 'Belépés';
-  $('auSwitch').textContent = signup ? 'Van már fiókod? Belépés' : 'Nincs fiókod? Regisztráció';
-  $('authCfg').textContent = CLOUD_OK ? '' : 'A felhőmentés még nincs beállítva: töltsd ki az index.html tetején az SB_URL és SB_KEY értékét. Addig csak mentés nélkül tudod használni.';
-  $('auGo').disabled = !CLOUD_OK;
-}
-function showAuth() { auSt(''); paintAuth(); $('authBack').style.display = 'flex'; }
+const USER_RE = /^[A-Za-z0-9_.-]{3,20}$/;
+let authPage = 'pgLogin1';
+const authData = { user: '', pass: '' };
 
-async function doAuth() {
-  if (!CLOUD_OK) return;
-  const email = $('auEmail').value.trim(), pass = $('auPass').value, name = $('auUser').value.trim();
-  if (!email || !pass) { auSt('Add meg az emailt és a jelszót.', true); return; }
-  $('auGo').disabled = true;
+function auErr(msg) {
+  document.querySelectorAll('.au-err').forEach(e => { e.textContent = ''; });
+  const pg = $(authPage), e = pg && pg.querySelector('.au-err');
+  if (e) e.textContent = msg || '';
+}
+function authGo(page) {
+  authPage = page;
+  document.querySelectorAll('.au-pg').forEach(p => { p.style.display = p.id === page ? 'block' : 'none'; });
+  auErr('');
+  const f = { pgLogin1: 'liUser', pgLogin2: 'liPass', pgSign1: 'suUser', pgSign2: 'suPass', pgSign3: 'suName' }[page];
+  setTimeout(() => { const el = $(f); if (el) el.focus(); }, 30);
+}
+function showAuth(mode) {
+  $('authCfg').textContent = CLOUD_OK ? '' : 'A felhőmentés még nincs beállítva: töltsd ki az index.html tetején az SB_URL és SB_KEY értékét.';
+  $('authBack').style.display = 'flex';
+  authGo(mode === 'signup' ? 'pgSign1' : 'pgLogin1');
+}
+function hideAuth() { $('authBack').style.display = 'none'; }
+
+function loginNext() {
+  const u = $('liUser').value.trim();
+  if (!USER_RE.test(u)) { auErr('Add meg a felhasználónevedet (3–20 karakter: betű, szám, _ . -).'); return; }
+  $('liUser2').value = u;
+  authGo('pgLogin2');
+}
+async function loginGo() {
+  if (!CLOUD_OK) { auErr('A felhőmentés nincs beállítva.'); return; }
+  const u = $('liUser2').value.trim(), p = $('liPass').value;
+  if (!USER_RE.test(u) || !p) { auErr('Add meg a felhasználónevet és a jelszót.'); return; }
+  $('liGo').disabled = true;
   try {
-    if (authMode === 'signup') {
-      if (!/^[A-Za-z0-9_.-]{3,20}$/.test(name)) throw new Error('A felhasználónév 3–20 karakter lehet (betű, szám, _ . -).');
-      if (pass.length < 6) throw new Error('A jelszó legalább 6 karakter legyen.');
-      auSt('Regisztráció…');
-      const free = await sb.rpc('username_free', { n: name });
-      if (free.error) throw free.error;
-      if (!free.data) throw new Error('Ez a felhasználónév már foglalt.');
-      const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { username: name } } });
-      if (error) throw error;
-      if (!data.session) { authMode = 'login'; paintAuth(); auSt('Kész! Erősítsd meg az emailedet (levelet küldtünk), aztán lépj be.'); return; }
-      await startSession(data.user);
-    } else {
-      auSt('Belépés…');
-      const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
-      if (error) throw error;
-      await startSession(data.user);
-    }
+    const { data, error } = await sb.auth.signInWithPassword({ email: toEmail(u), password: p });
+    if (error) throw new Error(error.message === 'Invalid login credentials' ? 'Hibás felhasználónév vagy jelszó.' : error.message);
+    await startSession(data.user);
   } catch (e) {
-    auSt(e.message || String(e), true);
+    auErr(e.message || String(e));
   } finally {
-    $('auGo').disabled = !CLOUD_OK;
+    $('liGo').disabled = false;
+  }
+}
+async function signup1() {
+  const u = $('suUser').value.trim();
+  if (!USER_RE.test(u)) { auErr('A felhasználónév 3–20 karakter lehet (betű, szám, _ . -).'); return; }
+  if (!CLOUD_OK) { auErr('A felhőmentés nincs beállítva.'); return; }
+  $('suNext1').disabled = true;
+  try {
+    const free = await sb.rpc('username_free', { n: u });
+    if (free.error) throw free.error;
+    if (!free.data) throw new Error('Ez a felhasználónév már foglalt.');
+    authData.user = u;
+    authGo('pgSign2');
+  } catch (e) {
+    auErr(e.message || String(e));
+  } finally {
+    $('suNext1').disabled = false;
+  }
+}
+function signup2() {
+  const p = $('suPass').value;
+  if (p.length < 6) { auErr('A jelszó legalább 6 karakter legyen.'); return; }
+  authData.pass = p;
+  authGo('pgSign3');
+}
+async function signup3() {
+  const name = $('suName').value.trim().slice(0, 40) || authData.user;
+  $('suGo').disabled = true;
+  try {
+    const { data, error } = await sb.auth.signUp({
+      email: toEmail(authData.user), password: authData.pass,
+      options: { data: { username: authData.user, display_name: name } }
+    });
+    if (error) throw error;
+    if (!data.session) throw new Error('A Supabase-ben még be van kapcsolva az email megerősítés. Kapcsold ki: Authentication → Sign In / Providers → Email → Confirm email.');
+    await startSession(data.user);
+  } catch (e) {
+    auErr(e.message || String(e));
+  } finally {
+    $('suGo').disabled = false;
   }
 }
 
-function loadHist() { try { playHist = JSON.parse(localStorage.getItem(histKey()) || '[]'); } catch { playHist = []; } }
+$('liNext').onclick = loginNext;
+$('liGo').onclick = loginGo;
+$('suNext1').onclick = signup1;
+$('suNext2').onclick = signup2;
+$('suGo').onclick = signup3;
+$('toSignup').onclick = () => authGo('pgSign1');
+$('toLogin').onclick = () => authGo('pgLogin1');
+$('auClose').innerHTML = ICON.close;
+$('auClose').onclick = hideAuth;
+$('auLogo').onclick = hideAuth;
+$('hdrLogin').onclick = () => showAuth('login');
+$('hdrSignup').onclick = () => showAuth('signup');
+document.querySelectorAll('.au-back').forEach(b => { b.innerHTML = ICON.back; b.onclick = () => authGo(b.dataset.back); });
+document.querySelectorAll('.au-eye').forEach(b => {
+  b.innerHTML = ICON.eyeOff;
+  b.onclick = () => {
+    const i = $(b.dataset.eye), show = i.type === 'password';
+    i.type = show ? 'text' : 'password';
+    b.innerHTML = show ? ICON.eye : ICON.eyeOff;
+  };
+});
+[['liUser', loginNext], ['liUser2', loginGo], ['liPass', loginGo], ['suUser', signup1], ['suPass', signup2], ['suName', signup3]]
+  .forEach(([id, fn]) => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') fn(); }));
+
+function loadHist() {
+  if (!me) { playHist = []; return; }
+  try { playHist = JSON.parse(localStorage.getItem(histKey()) || '[]'); } catch { playHist = []; }
+}
 
 async function startSession(user) {
-  me = { id: user.id, email: user.email || '', username: '' };
+  me = { id: user.id, email: user.email || '', username: '', name: '' };
   guest = false;
-  let { data: prof } = await sb.from('profiles').select('username').eq('id', user.id).maybeSingle();
+  let { data: prof } = await sb.from('profiles').select('username, display_name').eq('id', user.id).maybeSingle();
   if (!prof) {
-    let nm = sanitizeName((user.user_metadata && user.user_metadata.username) || (user.email || 'user').split('@')[0]) || 'user';
+    const meta = user.user_metadata || {};
+    let nm = sanitizeName(meta.username || (user.email || 'user').split('@')[0]) || 'user';
     if (nm.length < 3) nm += '___'.slice(0, 3 - nm.length);
     for (let i = 0; i < 4 && !prof; i++) {
       const cand = i === 0 ? nm : nm.slice(0, 16) + Math.floor(100 + Math.random() * 900);
-      const r = await sb.from('profiles').insert({ id: user.id, username: cand }).select('username').single();
+      const r = await sb.from('profiles').insert({ id: user.id, username: cand, display_name: String(meta.display_name || '').slice(0, 40) || null }).select('username, display_name').single();
       if (!r.error) prof = r.data;
     }
   }
   me.username = prof ? prof.username : 'ismeretlen';
-  $('authBack').style.display = 'none';
-  $('auPass').value = '';
+  me.name = (prof && prof.display_name) || me.username;
+  hideAuth();
+  ['liUser', 'liUser2', 'liPass', 'suUser', 'suPass', 'suName'].forEach(id => { $(id).value = ''; });
+  authData.user = ''; authData.pass = '';
   loadHist();
   await loadData();
   updateAvatar();
@@ -809,23 +977,26 @@ function afterSignOut() {
   if (eng && E[eng]) { try { E[eng].pause(); } catch {} }
   eng = null; showBox(null); setPlaying(false); resetTime(); updateNow(); applyVol();
   $('search').value = ''; resetWeb();
-  loadHist(); updateAvatar(); render(); showAuth();
+  loadHist(); updateAvatar(); render();
 }
 
 function updateAvatar() {
-  const a = $('avatar');
-  a.textContent = me ? me.username.charAt(0).toUpperCase() : '?';
-  a.classList.toggle('ro', !me);
-  a.title = me ? me.username + ' (fiók)' : 'Nem vagy belépve';
+  const a = $('avatar'), inn = !!me;
+  a.style.display = inn ? 'flex' : 'none';
+  $('authBtns').style.display = inn ? 'none' : 'flex';
+  if (inn) {
+    a.textContent = (me.name || me.username).charAt(0).toUpperCase();
+    a.title = me.name + ' (@' + me.username + ')';
+  }
 }
 function openAccount() {
-  $('accName').textContent = me.username;
-  $('accMail').textContent = me.email;
+  $('accName').textContent = me.name;
+  $('accMail').textContent = '@' + me.username;
   $('setBack').style.display = 'flex';
 }
 function closeSettings() { $('setBack').style.display = 'none'; }
 
-$('avatar').onclick = () => { if (me) openAccount(); else showAuth(); };
+$('avatar').onclick = openAccount;
 $('setClose').onclick = closeSettings;
 $('setBack').addEventListener('click', e => { if (e.target === $('setBack')) closeSettings(); });
 $('accOut').onclick = async () => {
@@ -833,10 +1004,6 @@ $('accOut').onclick = async () => {
   try { await flushNow(); await sb.auth.signOut(); } catch {}
   afterSignOut();
 };
-$('auGo').onclick = doAuth;
-$('auSwitch').onclick = () => { authMode = authMode === 'login' ? 'signup' : 'login'; auSt(''); paintAuth(); };
-$('auGuest').onclick = () => { guest = true; loadHist(); $('authBack').style.display = 'none'; updateAvatar(); render(); };
-['auUser', 'auEmail', 'auPass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') doAuth(); }));
 
 /* ---------- mentés, gyűjtemények ---------- */
 function saveTrack(t) {
@@ -1013,15 +1180,6 @@ function getFriendPl(owner, username, row) {
   friendCache[key] = p;
   return p;
 }
-function userCard(u) {
-  const card = document.createElement('div');
-  card.className = 'card ucard';
-  card.appendChild(avatarEl(u.username, 'uav'));
-  card.insertAdjacentHTML('beforeend', '<div class="t"></div><div class="a">Profil</div>');
-  card.querySelector('.t').textContent = u.username;
-  card.onclick = () => openUser(u.id, u.username);
-  return card;
-}
 function friendCard(fp) {
   const card = document.createElement('div');
   card.className = 'card';
@@ -1066,9 +1224,34 @@ function saveFriendCopy(fp) {
   toast('Elmentve a gyűjteményedbe: ' + p.name);
   render();
 }
-async function openUser(id, username) {
+function scheduleUserSearch(q) {
+  clearTimeout(userTimer);
+  if (!sb || !me || q.length < 2) { userRes = { q, items: [] }; return; }
+  userTimer = setTimeout(async () => {
+    const clean = q.replace(/[%_,()*]/g, '');
+    if (clean.length < 2) return;
+    const { data, error } = await sb.from('profiles').select('id, username, display_name')
+      .or('username.ilike.*' + clean + '*,display_name.ilike.*' + clean + '*').neq('id', me.id).limit(8);
+    if ($('search').value.trim() !== q) return;
+    userRes = { q, items: error ? [] : (data || []) };
+    renderMain();
+  }, 300);
+}
+function userCard(u) {
+  const name = u.display_name || u.username;
+  const card = document.createElement('div');
+  card.className = 'card ucard';
+  card.appendChild(avatarEl(name, 'uav'));
+  card.insertAdjacentHTML('beforeend', '<div class="t"></div><div class="a"></div>');
+  card.querySelector('.t').textContent = name;
+  card.querySelector('.a').textContent = 'Profil • @' + u.username;
+  card.onclick = () => openUser(u.id, u.username, name);
+  return card;
+}
+
+async function openUser(id, username, name) {
   view = 'user:' + id;
-  userCache[id] = { id, username, lists: null, err: null };
+  userCache[id] = { id, username, name: name || username, lists: null, err: null };
   $('search').value = '';
   webSeq++; resetWeb();
   userRes = { q: '', items: [] };
@@ -1081,23 +1264,11 @@ async function openUser(id, username) {
   u.err = error ? error.message : null;
   if (view === 'user:' + id) renderMain();
 }
-function scheduleUserSearch(q) {
-  clearTimeout(userTimer);
-  if (!sb || !me || q.length < 2) { userRes = { q, items: [] }; return; }
-  userTimer = setTimeout(async () => {
-    const clean = q.replace(/[%_,()]/g, '');
-    if (clean.length < 2) return;
-    const { data, error } = await sb.from('profiles').select('id, username').ilike('username', '%' + clean + '%').neq('id', me.id).limit(8);
-    if ($('search').value.trim() !== q) return;
-    userRes = { q, items: error ? [] : (data || []) };
-    renderMain();
-  }, 300);
-}
 
 function renderUserPage(c, id) {
   const u = userCache[id];
   if (!u) { view = null; renderMainInner(); return; }
-  const h = hueOf(u.username);
+  const h = hueOf(u.name);
   const page = document.createElement('div');
   page.className = 'pl-page';
   page.style.setProperty('--hc', 'hsl(' + h + ',40%,36%)');
@@ -1107,14 +1278,14 @@ function renderUserPage(c, id) {
   const cov = document.createElement('div');
   cov.className = 'pl-cover round';
   cov.style.cursor = 'default';
-  cov.appendChild(avatarEl(u.username, 'uav'));
+  cov.appendChild(avatarEl(u.name, 'uav'));
   const info = document.createElement('div');
   info.className = 'pl-info';
   info.innerHTML = '<div class="pl-kind">Profil</div><h1 class="pl-title"></h1><div class="pl-meta"></div>';
   const title = info.querySelector('.pl-title');
-  title.textContent = u.username;
+  title.textContent = u.name;
   title.style.cursor = 'default';
-  info.querySelector('.pl-meta').textContent = u.lists === null ? 'Betöltés…' : u.lists.length + ' nyilvános műsorlista';
+  info.querySelector('.pl-meta').textContent = '@' + u.username + ' • ' + (u.lists === null ? 'betöltés…' : u.lists.length + ' nyilvános műsorlista');
   hero.appendChild(cov);
   hero.appendChild(info);
   page.appendChild(hero);
@@ -1123,7 +1294,7 @@ function renderUserPage(c, id) {
   if (u.lists && u.lists.length) {
     const g = document.createElement('div');
     g.className = 'grid';
-    u.lists.forEach(row => g.appendChild(friendCard(getFriendPl(id, u.username, row))));
+    u.lists.forEach(row => g.appendChild(friendCard(getFriendPl(id, u.name, row))));
     body.appendChild(g);
   } else if (u.lists) {
     note(body, u.err ? 'Nem sikerült betölteni: ' + u.err : 'Ennek a felhasználónak nincsenek nyilvános műsorlistái.', u.err ? 'err' : '');
@@ -1131,7 +1302,6 @@ function renderUserPage(c, id) {
   page.appendChild(body);
   c.appendChild(page);
 }
-
 /* ---------- műsor (várólista) ---------- */
 function enqueue(ids) {
   ids = ids.filter(id => byId(id));
@@ -1654,7 +1824,13 @@ function renderMainInner() {
   if (!vis.length && !hist.length) {
     const e = document.createElement('div');
     e.className = 'empty';
-    e.innerHTML = '<p>Még nincs zene. Keress egy számot fent, vagy illessz be egy YouTube / SoundCloud / Spotify linket, és jobb klikkel add hozzá egy gyűjteményhez. A barátaidat a felhasználónevükkel találod meg.</p>';
+    if (!me) {
+      e.innerHTML = '<p>A zenehallgatáshoz jelentkezz be, vagy hozz létre egy fiókot.</p><div style="display:flex;gap:12px;justify-content:center;align-items:center;margin-top:16px"><button class="wbtn big cta-login">Bejelentkezés</button><button class="tbtn cta-signup">Regisztráció</button></div>';
+      e.querySelector('.cta-login').onclick = () => showAuth('login');
+      e.querySelector('.cta-signup').onclick = () => showAuth('signup');
+    } else {
+      e.innerHTML = '<p>Még nincs zene. Keress egy számot fent, vagy illessz be egy YouTube / SoundCloud / Spotify linket, és jobb klikkel add hozzá egy gyűjteményhez. A barátaidat a felhasználónevükkel vagy a nevükkel találod meg.</p>';
+    }
     c.appendChild(e);
     return;
   }
@@ -2249,10 +2425,21 @@ document.addEventListener('keydown', e => {
       return;
     }
   }
-  if (e.key === 'Escape') { hideMenu(); closeModal(); closeEdit(); closeSettings(); }
+  if (e.key === 'Escape') { hideMenu(); closeModal(); closeEdit(); closeSettings(); hideAuth(); }
   if (e.code === 'Space' && !typing(e.target)) { e.preventDefault(); $('play').click(); }
 });
-
+/* ---------- bejelentkezés nélkül nem lehet zenét hallgatni és menteni ---------- */
+['playTrack', 'enqueue', 'togglePlayPlaylist', 'toggleFav', 'toggleMember', 'createPlaylist', 'toggleSaveExt', 'saveFriendCopy', 'openAddModal'].forEach(name => {
+  const orig = window[name];
+  window[name] = function (...args) {
+    if (!me) {
+      toast('Jelentkezz be vagy regisztrálj a használathoz.', true);
+      showAuth('login');
+      return name === 'createPlaylist' ? null : undefined;
+    }
+    return orig.apply(this, args);
+  };
+});
 /* ---------- indulás ---------- */
 (async function init() {
   try { setCollapsed(localStorage.getItem('lib_c') === '1'); } catch { setCollapsed(false); }
