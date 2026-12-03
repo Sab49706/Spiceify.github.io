@@ -272,6 +272,28 @@
   .au-err.info { color:#b3b3b3; }
     #embed.vis.tall { width:min(380px,92vw); }
   #embed.vis.tall iframe { width:100% !important; height:352px !important; }
+    .ov { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center; z-index:75; }
+  .ov .box { position:relative; width:min(520px,92vw); background:#282828; border-radius:8px; padding:24px; box-shadow:0 16px 40px rgba(0,0,0,.6); }
+  .ov .box h2 { font-size:24px; margin:0 0 20px; }
+  .ov .x { position:absolute; top:16px; right:16px; width:36px; height:36px; padding:0; }
+  #acctMenu { position:fixed; top:60px; right:16px; width:min(260px,92vw); display:none; background:#282828; border-radius:6px; padding:4px; box-shadow:0 16px 24px rgba(0,0,0,.5); z-index:60; }
+  .am-i { padding:12px 14px; border-radius:4px; font-size:15px; font-weight:600; cursor:pointer; color:#eee; }
+  .am-i:hover { background:#3e3e3e; }
+  .am-i.danger { color:#ff7b7b; }
+  .pf-row { display:flex; gap:24px; align-items:flex-start; }
+  .pf-av { position:relative; width:180px; height:180px; flex-shrink:0; border-radius:50%; overflow:hidden; background:#333; box-shadow:0 4px 60px rgba(0,0,0,.4); }
+  .pf-img { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#7a7a7a; background-size:cover; background-position:center; }
+  .pf-img svg { width:90px; height:90px; }
+  .pf-over { position:absolute; inset:0; background:rgba(0,0,0,.65); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:34px 10px; opacity:0; transition:.15s; }
+  .pf-av:hover .pf-over { opacity:1; }
+  .pf-over button { background:none; border:0; color:#fff; font-weight:700; font-size:15px; cursor:pointer; padding:6px 8px; text-align:center; }
+  .pf-over button:hover { text-decoration:underline; }
+  .pf-pen { color:#fff; display:flex; }
+  .pf-pen svg { width:44px; height:44px; }
+  .pf-side { flex:1; min-width:0; display:flex; flex-direction:column; gap:12px; }
+  .pf-name { background:#3e3e3e; border-color:transparent; }
+  .pf-user { color:var(--muted); font-size:13px; }
+  .pf-side .wbtn { align-self:flex-end; margin-top:8px; }
   #toast { position:fixed; bottom:110px; left:50%; transform:translateX(-50%); background:var(--green); color:#000; padding:10px 18px; border-radius:6px; font-weight:600; font-size:14px; display:none; z-index:100; max-width:80vw; }
   #toast.err { background:#ff6b6b; }
 
@@ -419,14 +441,56 @@
 </div>
 <input type="file" id="edFile" accept="image/*" hidden>
 
-<div id="setBack">
-  <div id="setBox">
-    <button class="ibtn" id="setClose" title="Bezárás"></button>
-    <h2>Fiók</h2>
-    <div class="acc-name" id="accName"></div>
-    <div class="ed-note" id="accMail" style="margin-top:4px"></div>
-    <p class="ed-note">A gyűjteményeid a felhőben vannak, bármelyik eszközről elérheted őket. A nyilvános műsorlistáidat a barátaid megtalálják a felhasználóneveddel. A privátokat és a Kedvelt Dalokat senki más nem látja.</p>
-    <div class="ed-foot"><span></span><button class="ed-save" id="accOut">Kijelentkezés</button></div>
+<div id="acctMenu"></div>
+
+<div class="ov" id="profBack">
+  <div class="box">
+    <button class="ibtn x" id="profClose" title="Bezárás"></button>
+    <h2>Profil adatai</h2>
+    <div class="pf-row">
+      <div class="pf-av" id="pfAv">
+        <div class="pf-img" id="pfImg"></div>
+        <div class="pf-over">
+          <button id="pfPick">Fénykép választása</button>
+          <span class="pf-pen" id="pfPen"></span>
+          <button id="pfRem">Fénykép eltávolítása</button>
+        </div>
+      </div>
+      <div class="pf-side">
+        <input class="au-i pf-name" id="pfName" maxlength="40" placeholder="Név">
+        <div class="pf-user" id="pfUser"></div>
+        <button class="wbtn big" id="pfSave">Mentés</button>
+      </div>
+    </div>
+    <p class="ed-note">A folytatással engedélyezed, hogy a barátaid lássák az általad feltöltött képet. Ügyelj arra, hogy legyen jogosultságod feltölteni a képet.</p>
+  </div>
+</div>
+<input type="file" id="pfFile" accept="image/*" hidden>
+
+<div class="ov" id="pwBack">
+  <div class="box" style="width:min(440px,92vw)">
+    <button class="ibtn x" id="pwClose" title="Bezárás"></button>
+    <h2>Jelszó módosítása</h2>
+    <label class="au-l" for="pwOld">Jelenlegi jelszó</label>
+    <div class="au-pw"><input class="au-i" id="pwOld" type="password" autocomplete="current-password"><button class="au-eye" type="button" data-eye="pwOld"></button></div>
+    <label class="au-l" for="pwNew" style="margin-top:16px">Új jelszó</label>
+    <div class="au-pw"><input class="au-i" id="pwNew" type="password" autocomplete="new-password"><button class="au-eye" type="button" data-eye="pwNew"></button></div>
+    <label class="au-l" for="pwNew2" style="margin-top:16px">Új jelszó még egyszer</label>
+    <div class="au-pw"><input class="au-i" id="pwNew2" type="password" autocomplete="new-password"><button class="au-eye" type="button" data-eye="pwNew2"></button></div>
+    <div class="au-err" id="pwErr"></div>
+    <button class="au-go" id="pwSave">Mentés</button>
+  </div>
+</div>
+
+<div class="ov" id="delBack">
+  <div class="box" style="width:min(440px,92vw)">
+    <button class="ibtn x" id="delClose" title="Bezárás"></button>
+    <h2>Fiók törlése</h2>
+    <p class="ed-note" style="margin:0 0 16px;font-size:14px;color:#d0d0d0">Ez végleges és nem vonható vissza: a gyűjteményeid, a mentett számaid és a nyilvános műsorlistáid is törlődnek.</p>
+    <label class="au-l" for="delPass">Add meg a jelszavad a megerősítéshez</label>
+    <div class="au-pw"><input class="au-i" id="delPass" type="password" autocomplete="current-password"><button class="au-eye" type="button" data-eye="delPass"></button></div>
+    <div class="au-err" id="delErr"></div>
+    <button class="au-go" id="delGo" style="background:#e22134;color:#fff">Fiók törlése</button>
   </div>
 </div>
 
@@ -436,70 +500,29 @@
     <div class="au-logo" id="auLogo" title="Vissza a főoldalra"><img src="icon.png" alt="Spiceify" onerror="this.replaceWith(document.createTextNode('Spiceify'))"></div>
     <div class="au-cfg" id="authCfg"></div>
 
-    <div class="au-pg" id="pgLogin1">
+    <div class="au-pg" id="pgLogin">
       <h2 class="au-h big">Üdv újra itt!</h2>
-      <label class="au-l" for="liEmail">E-mail</label>
-      <input class="au-i" id="liEmail" type="email" autocomplete="email">
-      <div class="au-err"></div>
-      <button class="au-go" id="liNext">Folytatás</button>
-      <div class="au-sub">Még nincs fiókod?</div>
-      <button class="au-link" id="toSignup">Regisztráció</button>
-    </div>
-
-    <div class="au-pg" id="pgLogin2">
-      <button class="au-back" data-back="pgLogin1"></button>
-      <h2 class="au-h">Bejelentkezés jelszóval</h2>
-      <label class="au-l" for="liEmail2">E-mail</label>
-      <input class="au-i" id="liEmail2" type="email" autocomplete="email">
+      <label class="au-l" for="liUser">Felhasználónév</label>
+      <input class="au-i" id="liUser" maxlength="20" autocomplete="username">
       <label class="au-l" for="liPass" style="margin-top:16px">Jelszó</label>
       <div class="au-pw"><input class="au-i" id="liPass" type="password" autocomplete="current-password"><button class="au-eye" type="button" data-eye="liPass"></button></div>
       <div class="au-err"></div>
       <button class="au-go" id="liGo">Bejelentkezés</button>
+      <div class="au-sub">Még nincs fiókod?</div>
+      <button class="au-link" id="toSignup">Regisztráció</button>
     </div>
 
-    <div class="au-pg" id="pgSign1">
+    <div class="au-pg" id="pgSign">
       <h2 class="au-h big">Regisztrálj a zenehallgatás elindításához</h2>
-      <label class="au-l" for="suEmail">E-mail-cím</label>
-      <input class="au-i" id="suEmail" type="email" placeholder="nev@domain.com" autocomplete="email">
-      <div class="au-err"></div>
-      <button class="au-go" id="suNext1">Következő</button>
-      <div class="au-sub">Már van fiókod?</div>
-      <button class="au-link" id="toLogin">Bejelentkezés</button>
-    </div>
-
-    <div class="au-pg" id="pgSign2">
-      <div class="au-prog"><i style="width:50%"></i></div>
-      <button class="au-back" data-back="pgSign1"></button>
-      <div class="au-step">Lépés: 1/2</div>
-      <h2 class="au-hd">Adj meg egy jelszót</h2>
-      <label class="au-l" for="suPass">Jelszó</label>
+      <label class="au-l" for="suUser">Felhasználónév</label>
+      <input class="au-i" id="suUser" maxlength="20" placeholder="pl. szabi123" autocomplete="username">
+      <div class="au-hint">3–20 karakter: betű, szám, _ . - Ezzel találnak meg a barátaid.</div>
+      <label class="au-l" for="suPass" style="margin-top:16px">Jelszó</label>
       <div class="au-pw"><input class="au-i" id="suPass" type="password" autocomplete="new-password"><button class="au-eye" type="button" data-eye="suPass"></button></div>
       <div class="au-err"></div>
-      <button class="au-go" id="suNext2">Következő</button>
-    </div>
-
-    <div class="au-pg" id="pgSign3">
-      <div class="au-prog"><i style="width:100%"></i></div>
-      <button class="au-back" data-back="pgSign2"></button>
-      <div class="au-step">Lépés: 2/2</div>
-      <h2 class="au-hd">Mesélj magadról</h2>
-      <label class="au-l" for="suName">Név<small>Ez a név fog megjelenni a profilodon</small></label>
-      <input class="au-i" id="suName" maxlength="40" autocomplete="nickname">
-      <label class="au-l" for="suUser" style="margin-top:16px">Felhasználónév<small>Ezzel is megtalálnak a barátaid</small></label>
-      <input class="au-i" id="suUser" maxlength="20" placeholder="pl. szabi123" autocomplete="username">
-      <div class="au-hint">3–20 karakter: betű, szám, _ . -</div>
-      <div class="au-err"></div>
       <button class="au-go" id="suGo">Regisztráció</button>
-    </div>
-
-    <div class="au-pg" id="pgCode">
-      <button class="au-back" data-back="auto"></button>
-      <h2 class="au-h">Add meg az e-mail-címedre (<span id="codeTo"></span>) küldött kódot</h2>
-      <div class="au-otp" id="otpBox"></div>
-      <button class="au-pill" id="codeResend">Kód újraküldése</button>
-      <div class="au-err"></div>
-      <button class="au-go" id="codeGo">Következő</button>
-      <button class="au-link" id="codeToPw" style="margin-top:48px">Bejelentkezés jelszóval</button>
+      <div class="au-sub">Már van fiókod?</div>
+      <button class="au-link" id="toLogin">Bejelentkezés</button>
     </div>
   </div>
 </div>
@@ -523,6 +546,8 @@ const SB_URL = 'https://brblhsqedwqgjoywzenr.supabase.co';
 const SB_KEY = 'sb_publishable_Hs_naoJhtd26HcoiUkhVXA_AkEG9vl4';
 
 const FAV = 'Kedvelt Dalok';
+const AUTH_MAIL = 'IDE-A-GMAIL-NEVED';   // egy Gmail cím neve a @gmail.com nélkül (a te fiókod); a háttérben ebből lesz a "felhasználónév+...@gmail.com" cím, levelet nem küld
+const toEmail = n => AUTH_MAIL + '+' + n.trim().toLowerCase() + '@gmail.com';
 const SB_BASE = SB_URL.trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
 const CLOUD_OK = /^https:\/\/.+/.test(SB_BASE) && SB_KEY.trim().length > 20 && !!(window.supabase && window.supabase.createClient);
 const sb = CLOUD_OK ? window.supabase.createClient(SB_BASE, SB_KEY.trim(), { auth: { persistSession: true, autoRefreshToken: true } }) : null;
@@ -584,7 +609,6 @@ $('collapseBtn').innerHTML = ICON.sidebar;
 $('libSearchBtn').innerHTML = ICON.search;
 $('qClose').innerHTML = ICON.close;
 $('edClose').innerHTML = ICON.close;
-$('setClose').innerHTML = ICON.close;
 $('edPen').innerHTML = ICON.pencil;
 $('edPrivIc').innerHTML = ICON.lock;
 
@@ -685,9 +709,11 @@ function plCover(p, size) {
   else { d.style.background = '#282828'; d.style.color = '#b3b3b3'; d.innerHTML = ICON.note; }
   return d;
 }
-function avatarEl(name, cls) {
+function avatarEl(name, cls, img) {
   const d = document.createElement('div');
   d.className = cls;
+  const im = safeImg(img);
+  if (im) { d.style.background = 'url("' + im + '") center/cover'; return d; }
   d.style.background = 'hsl(' + hueOf(name) + ',45%,38%)';
   d.textContent = name.charAt(0).toUpperCase();
   return d;
@@ -845,180 +871,48 @@ async function maybeLegacyImport() {
 
 /* ---------- fiók: belépés, regisztráció ---------- */
 const sanitizeName = s => (s || '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 20);
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const USER_RE = /^[A-Za-z0-9_.-]{3,20}$/;
-const OTP_LEN = 6;   // ugyanennyi legyen a Supabase-ben az "Email OTP Length" (Authentication → Sign In / Providers → Email)
-let authPage = 'pgLogin1';
-const authData = { email: '', mode: 'login', from: 'pgLogin1', user: null };
-let resendTimer = null, resendLeft = 0, verifying = false;
+let authPage = 'pgLogin';
 
-function auErr(msg, info) {
-  document.querySelectorAll('.au-err').forEach(e => { e.textContent = ''; e.classList.remove('info'); });
+function auErr(msg) {
+  document.querySelectorAll('.au-err').forEach(e => { e.textContent = ''; });
   const pg = $(authPage), e = pg && pg.querySelector('.au-err');
-  if (e) { e.textContent = msg || ''; e.classList.toggle('info', !!info); }
+  if (e) e.textContent = msg || '';
 }
 function authGo(page) {
   authPage = page;
   document.querySelectorAll('.au-pg').forEach(p => { p.style.display = p.id === page ? 'block' : 'none'; });
   auErr('');
-  const f = { pgLogin1: 'liEmail', pgLogin2: 'liPass', pgSign1: 'suEmail', pgSign2: 'suPass', pgSign3: 'suName' }[page];
-  setTimeout(() => {
-    const el = f ? $(f) : (page === 'pgCode' ? $('otpBox').firstElementChild : null);
-    if (el) el.focus();
-  }, 30);
+  setTimeout(() => { const el = $(page === 'pgSign' ? 'suUser' : 'liUser'); if (el) el.focus(); }, 30);
 }
 function showAuth(mode) {
-  $('authCfg').textContent = CLOUD_OK ? '' : 'A felhőmentés még nincs beállítva: töltsd ki az index.html tetején az SB_URL és SB_KEY értékét.';
+  $('authCfg').textContent = !CLOUD_OK
+    ? 'A felhőmentés még nincs beállítva: töltsd ki az index.html tetején az SB_URL és SB_KEY értékét.'
+    : (AUTH_MAIL.startsWith('IDE-') ? 'Az index.html tetején még nincs beállítva az AUTH_MAIL (egy Gmail cím neve).' : '');
   $('authBack').style.display = 'flex';
-  authGo(mode === 'signup' ? 'pgSign1' : 'pgLogin1');
+  authGo(mode === 'signup' ? 'pgSign' : 'pgLogin');
 }
 function hideAuth() { $('authBack').style.display = 'none'; }
 
-function maskEmail(e) {
-  const parts = e.split('@'), l = parts[0], d = parts[1] || '';
-  const ml = l.length <= 2 ? l.charAt(0) + '*' : l.charAt(0) + '*'.repeat(l.length - 2) + l.charAt(l.length - 1);
-  const dot = d.indexOf('.');
-  const name = dot > 0 ? d.slice(0, dot) : d, rest = dot > 0 ? d.slice(dot) : '';
-  const md = name.length <= 2 ? name.charAt(0) + '*' : name.charAt(0) + '*' + name.charAt(name.length - 1);
-  return ml + '@' + md + rest;
-}
 function friendlyErr(e) {
   const m = (e && e.message) || String(e);
-  if (/invalid login credentials/i.test(m)) return 'Hibás e-mail-cím vagy jelszó.';
-  if (/signups? not allowed|not allowed for otp/i.test(m)) return 'Ehhez az e-mail-címhez még nincs fiók. Regisztrálj.';
-  if (/for security purposes/i.test(m)) {
-    const s = m.match(/after (\d+) seconds?/i);
-    return 'Túl gyorsan kértél új kódot. Várj ' + (s ? s[1] + ' másodpercet' : 'egy kicsit') + '.';
-  }
-  if (/token has expired|otp|invalid token/i.test(m)) return 'Hibás vagy lejárt kód. Kérj újat.';
-  if (/rate limit|too many/i.test(m)) return 'Túl sok próbálkozás. Várj egy kicsit, aztán próbáld újra.';
-  if (/not authorized|error sending/i.test(m)) return 'A levél küldése nem sikerült (a Supabase egyedi SMTP beállítása hiányzik vagy hibás).';
+  if (/invalid login credentials/i.test(m)) return 'Hibás felhasználónév vagy jelszó.';
+  if (/not confirmed/i.test(m)) return 'A Supabase-ben be van kapcsolva az email megerősítés. Kapcsold ki: Authentication → Sign In / Providers → Email → Confirm email.';
+  if (/email address.*invalid|email_address_invalid/i.test(m)) return 'A Supabase nem fogadta el a háttérben használt e-mail-címet. Ellenőrizd az AUTH_MAIL beállítást (egy valódi Gmail cím neve legyen).';
+  if (/already registered|already been registered/i.test(m)) return 'Ez a felhasználónév már foglalt.';
+  if (/rate limit|too many|for security purposes/i.test(m)) return 'Túl sok próbálkozás. Várj egy kicsit, aztán próbáld újra.';
   return m;
 }
 
-// ellenőrző kód
-const getCode = () => [...$('otpBox').children].map(c => c.value).join('');
-function buildOtp() {
-  const box = $('otpBox');
-  box.innerHTML = '';
-  for (let i = 0; i < OTP_LEN; i++) {
-    const inp = document.createElement('input');
-    inp.className = 'au-otp-i';
-    inp.maxLength = 1;
-    inp.inputMode = 'numeric';
-    inp.autocomplete = i === 0 ? 'one-time-code' : 'off';
-    inp.addEventListener('input', () => {
-      inp.value = inp.value.replace(/\D/g, '').slice(-1);
-      if (inp.value && inp.nextElementSibling) inp.nextElementSibling.focus();
-      if (getCode().length === OTP_LEN) verifyCode();
-    });
-    inp.addEventListener('keydown', e => {
-      if (e.key === 'Backspace' && !inp.value && inp.previousElementSibling) inp.previousElementSibling.focus();
-      else if (e.key === 'Enter') verifyCode();
-    });
-    inp.addEventListener('paste', e => {
-      const t = ((e.clipboardData && e.clipboardData.getData('text')) || '').replace(/\D/g, '').slice(0, OTP_LEN);
-      if (!t) return;
-      e.preventDefault();
-      [...box.children].forEach((c, k) => { c.value = t[k] || ''; });
-      box.children[Math.min(t.length, OTP_LEN - 1)].focus();
-      if (t.length === OTP_LEN) verifyCode();
-    });
-    box.appendChild(inp);
-  }
-}
-function startResendCountdown(n) {
-  clearInterval(resendTimer);
-  resendLeft = n;
-  const b = $('codeResend');
-  const paint = () => { b.disabled = resendLeft > 0; b.textContent = resendLeft > 0 ? 'Kód újraküldése (' + resendLeft + ')' : 'Kód újraküldése'; };
-  paint();
-  resendTimer = setInterval(() => { resendLeft--; paint(); if (resendLeft <= 0) clearInterval(resendTimer); }, 1000);
-}
-// kód küldése: belépésnél csak meglévő fióknak, regisztrációnál új fiókot is létrehoz
-async function sendCode(mode) {
-  authData.mode = mode;
-  const { error } = await sb.auth.signInWithOtp({ email: authData.email, options: { shouldCreateUser: mode === 'signup' } });
-  if (error) throw error;
-}
-function showCode(from, msg) {
-  authData.from = from;
-  $('codeTo').textContent = maskEmail(authData.email);
-  $('codeToPw').style.display = authData.mode === 'login' ? '' : 'none';
-  buildOtp();
-  authGo('pgCode');
-  if (msg) auErr(msg, true);
-  startResendCountdown(60);
-}
-async function verifyCode() {
-  if (verifying) return;
-  const code = getCode();
-  if (code.length !== OTP_LEN) { auErr('Add meg a ' + OTP_LEN + ' számjegyű kódot.'); return; }
-  verifying = true; $('codeGo').disabled = true;
-  try {
-    let r = await sb.auth.verifyOtp({ email: authData.email, token: code, type: 'email' });
-    if (r.error) {
-      const r2 = await sb.auth.verifyOtp({ email: authData.email, token: code, type: 'signup' });
-      if (!r2.error) r = r2;
-    }
-    if (r.error) throw r.error;
-    const user = r.data && r.data.user;
-    if (!user) throw new Error('A megerősítés nem sikerült.');
-    if (authData.mode === 'login') { await startSession(user); return; }
-    // regisztráció: ha ehhez az e-mail-címhez már van kész fiók, egyszerűen belépünk
-    const { data: prof } = await sb.from('profiles').select('id').eq('id', user.id).maybeSingle();
-    if (prof) { await startSession(user); toast('Ehhez az e-mail-címhez már tartozott fiók, beléptettünk.'); return; }
-    authData.user = user;
-    authGo('pgSign2');
-  } catch (e) {
-    auErr(friendlyErr(e));
-    [...$('otpBox').children].forEach(c => { c.value = ''; });
-    if ($('otpBox').firstElementChild) $('otpBox').firstElementChild.focus();
-  } finally {
-    verifying = false; $('codeGo').disabled = false;
-  }
-}
-async function resendCode() {
-  if (resendLeft > 0) return;
-  try {
-    await sendCode(authData.mode);
-    auErr('Új kódot küldtünk.', true);
-    startResendCountdown(60);
-  } catch (e) { auErr(friendlyErr(e)); }
-}
-
-// belépés: e-mail → kód (vagy jelszó)
-async function loginNext() {
-  const e = $('liEmail').value.trim();
-  if (!EMAIL_RE.test(e)) { auErr('Adj meg egy érvényes e-mail-címet.'); return; }
-  if (!CLOUD_OK) { auErr('A felhőmentés nincs beállítva.'); return; }
-  authData.email = e;
-  $('liNext').disabled = true;
-  try {
-    await sendCode('login');
-    showCode('pgLogin1', 'Küldtünk egy kódot az e-mail-címedre.');
-  } catch (err) {
-    auErr(friendlyErr(err));
-  } finally {
-    $('liNext').disabled = false;
-  }
-}
 async function loginGo() {
   if (!CLOUD_OK) { auErr('A felhőmentés nincs beállítva.'); return; }
-  const em = $('liEmail2').value.trim(), p = $('liPass').value;
-  if (!EMAIL_RE.test(em) || !p) { auErr('Add meg az e-mail-címet és a jelszót.'); return; }
+  const u = $('liUser').value.trim(), p = $('liPass').value;
+  if (!u || !p) { auErr('Add meg a felhasználónevet és a jelszót.'); return; }
+  if (!USER_RE.test(u)) { auErr('Hibás felhasználónév vagy jelszó.'); return; }
   $('liGo').disabled = true;
   try {
-    const { data, error } = await sb.auth.signInWithPassword({ email: em, password: p });
-    if (error) {
-      if (/not confirmed/i.test(error.message)) {
-        authData.email = em; authData.mode = 'login';
-        try { await sb.auth.resend({ type: 'signup', email: em }); } catch {}
-        showCode('pgLogin2', 'Az e-mail-címed még nincs megerősítve. Új kódot küldtünk.');
-        return;
-      }
-      throw error;
-    }
+    const { data, error } = await sb.auth.signInWithPassword({ email: toEmail(u), password: p });
+    if (error) throw error;
     await startSession(data.user);
   } catch (e) {
     auErr(friendlyErr(e));
@@ -1026,49 +920,20 @@ async function loginGo() {
     $('liGo').disabled = false;
   }
 }
-
-// regisztráció: e-mail → kód → jelszó → név és felhasználónév
-async function signup1() {
-  const e = $('suEmail').value.trim();
-  if (!EMAIL_RE.test(e)) { auErr('Adj meg egy érvényes e-mail-címet.'); return; }
+async function signupGo() {
   if (!CLOUD_OK) { auErr('A felhőmentés nincs beállítva.'); return; }
-  authData.email = e;
-  $('suNext1').disabled = true;
-  try {
-    await sendCode('signup');
-    showCode('pgSign1', 'Küldtünk egy kódot az e-mail-címedre.');
-  } catch (err) {
-    auErr(friendlyErr(err));
-  } finally {
-    $('suNext1').disabled = false;
-  }
-}
-async function signup2() {
-  const p = $('suPass').value;
+  const u = $('suUser').value.trim(), p = $('suPass').value;
+  if (!USER_RE.test(u)) { auErr('A felhasználónév 3–20 karakter lehet (betű, szám, _ . -).'); return; }
   if (p.length < 6) { auErr('A jelszó legalább 6 karakter legyen.'); return; }
-  $('suNext2').disabled = true;
-  try {
-    const { data, error } = await sb.auth.updateUser({ password: p });
-    if (error) throw error;
-    authData.user = data.user;
-    authGo('pgSign3');
-  } catch (e) {
-    auErr(friendlyErr(e));
-  } finally {
-    $('suNext2').disabled = false;
-  }
-}
-async function signup3() {
-  const name = $('suName').value.trim(), user = $('suUser').value.trim();
-  if (!name) { auErr('Add meg a neved.'); return; }
-  if (!USER_RE.test(user)) { auErr('A felhasználónév 3–20 karakter lehet (betű, szám, _ . -).'); return; }
   $('suGo').disabled = true;
   try {
-    const free = await sb.rpc('username_free', { n: user });
+    const free = await sb.rpc('username_free', { n: u });
     if (free.error) throw free.error;
     if (!free.data) throw new Error('Ez a felhasználónév már foglalt.');
-    const { data, error } = await sb.auth.updateUser({ data: { username: user, display_name: name.slice(0, 40) } });
+    const { data, error } = await sb.auth.signUp({ email: toEmail(u), password: p, options: { data: { username: u } } });
     if (error) throw error;
+    if (data.user && data.user.identities && data.user.identities.length === 0) throw new Error('Ez a felhasználónév már foglalt.');
+    if (!data.session) throw new Error('A Supabase-ben be van kapcsolva az email megerősítés. Kapcsold ki: Authentication → Sign In / Providers → Email → Confirm email.');
     await startSession(data.user);
   } catch (e) {
     auErr(friendlyErr(e));
@@ -1077,25 +942,15 @@ async function signup3() {
   }
 }
 
-$('liNext').onclick = loginNext;
 $('liGo').onclick = loginGo;
-$('suNext1').onclick = signup1;
-$('suNext2').onclick = signup2;
-$('suGo').onclick = signup3;
-$('codeGo').onclick = verifyCode;
-$('codeResend').onclick = resendCode;
-$('codeToPw').onclick = () => { $('liEmail2').value = authData.email; authGo('pgLogin2'); };
-$('toSignup').onclick = () => authGo('pgSign1');
-$('toLogin').onclick = () => authGo('pgLogin1');
+$('suGo').onclick = signupGo;
+$('toSignup').onclick = () => authGo('pgSign');
+$('toLogin').onclick = () => authGo('pgLogin');
 $('auClose').innerHTML = ICON.close;
 $('auClose').onclick = hideAuth;
 $('auLogo').onclick = hideAuth;
 $('hdrLogin').onclick = () => showAuth('login');
 $('hdrSignup').onclick = () => showAuth('signup');
-document.querySelectorAll('.au-back').forEach(b => {
-  b.innerHTML = ICON.back;
-  b.onclick = () => authGo(b.dataset.back === 'auto' ? authData.from : b.dataset.back);
-});
 document.querySelectorAll('.au-eye').forEach(b => {
   b.innerHTML = ICON.eyeOff;
   b.onclick = () => {
@@ -1104,7 +959,7 @@ document.querySelectorAll('.au-eye').forEach(b => {
     b.innerHTML = show ? ICON.eye : ICON.eyeOff;
   };
 });
-[['liEmail', loginNext], ['liEmail2', loginGo], ['liPass', loginGo], ['suEmail', signup1], ['suPass', signup2], ['suName', signup3], ['suUser', signup3]]
+[['liUser', loginGo], ['liPass', loginGo], ['suUser', signupGo], ['suPass', signupGo]]
   .forEach(([id, fn]) => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') fn(); }));
 function loadHist() {
   if (!me) { playHist = []; return; }
@@ -1114,22 +969,22 @@ function loadHist() {
 async function startSession(user) {
   me = { id: user.id, email: user.email || '', username: '', name: '' };
   guest = false;
-  let { data: prof } = await sb.from('profiles').select('username, display_name').eq('id', user.id).maybeSingle();
+  let { data: prof } = await sb.from('profiles').select('username, display_name, avatar').eq('id', user.id).maybeSingle();
   if (!prof) {
     const meta = user.user_metadata || {};
     let nm = sanitizeName(meta.username || (user.email || 'user').split('@')[0]) || 'user';
     if (nm.length < 3) nm += '___'.slice(0, 3 - nm.length);
     for (let i = 0; i < 4 && !prof; i++) {
       const cand = i === 0 ? nm : nm.slice(0, 16) + Math.floor(100 + Math.random() * 900);
-      const r = await sb.from('profiles').insert({ id: user.id, username: cand, display_name: String(meta.display_name || '').slice(0, 40) || null }).select('username, display_name').single();
+      const r = await sb.from('profiles').insert({ id: user.id, username: cand, display_name: String(meta.display_name || '').slice(0, 40) || null }).select('username, display_name, avatar').single();
       if (!r.error) prof = r.data;
     }
   }
   me.username = prof ? prof.username : 'ismeretlen';
   me.name = (prof && prof.display_name) || me.username;
+  me.avatar = safeImg(prof && prof.avatar);
   hideAuth();
-  ['liEmail', 'liEmail2', 'liPass', 'suEmail', 'suPass', 'suName', 'suUser'].forEach(id => { $(id).value = ''; });
-  authData.pass = ''; authData.email = '';
+  ['liUser', 'liPass', 'suUser', 'suPass'].forEach(id => { $(id).value = ''; });
   loadHist();
   await loadData();
   updateAvatar();
@@ -1152,30 +1007,164 @@ function afterSignOut() {
   loadHist(); updateAvatar(); render();
 }
 
+ICON.user = S('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>');
+
 function updateAvatar() {
   const a = $('avatar'), inn = !!me;
   a.style.display = inn ? 'flex' : 'none';
   $('authBtns').style.display = inn ? 'none' : 'flex';
   if (inn) {
-    a.textContent = (me.name || me.username).charAt(0).toUpperCase();
+    a.textContent = '';
+    if (me.avatar) a.style.background = 'url("' + me.avatar + '") center/cover';
+    else { a.style.background = ''; a.textContent = (me.name || me.username).charAt(0).toUpperCase(); }
     a.title = me.name + ' (@' + me.username + ')';
   }
 }
-function openAccount() {
-  $('accName').textContent = me.name;
-  $('accMail').textContent = '@' + me.username;
-  $('setBack').style.display = 'flex';
-}
-function closeSettings() { $('setBack').style.display = 'none'; }
 
-$('avatar').onclick = openAccount;
-$('setClose').onclick = closeSettings;
-$('setBack').addEventListener('click', e => { if (e.target === $('setBack')) closeSettings(); });
-$('accOut').onclick = async () => {
-  closeSettings();
+/* ---------- profilkép menü ---------- */
+function hideAcctMenu() { $('acctMenu').style.display = 'none'; }
+function closeSettings() {
+  ['profBack', 'pwBack', 'delBack'].forEach(id => { $(id).style.display = 'none'; });
+  hideAcctMenu();
+}
+async function signOutNow() {
   try { await flushNow(); await sb.auth.signOut(); } catch {}
   afterSignOut();
+}
+function toggleAcctMenu() {
+  const m = $('acctMenu');
+  if (m.style.display === 'block') { hideAcctMenu(); return; }
+  hideMenu();
+  m.innerHTML = '';
+  [['Profil', openProfile], ['Jelszó módosítása', openPwDialog], ['Kijelentkezés', signOutNow], ['Fiók törlése', openDelDialog, true]].forEach(([label, fn, danger]) => {
+    const d = document.createElement('div');
+    d.className = 'am-i' + (danger ? ' danger' : '');
+    d.textContent = label;
+    d.onclick = e => { e.stopPropagation(); hideAcctMenu(); fn(); };
+    m.appendChild(d);
+  });
+  m.style.display = 'block';
+}
+document.addEventListener('click', hideAcctMenu);
+$('avatar').onclick = e => { e.stopPropagation(); if (me) toggleAcctMenu(); };
+
+['profClose', 'pwClose', 'delClose'].forEach(id => { $(id).innerHTML = ICON.close; $(id).onclick = closeSettings; });
+['profBack', 'pwBack', 'delBack'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) closeSettings(); }));
+$('pfPen').innerHTML = ICON.pencil;
+
+function resetEyes(sel) {
+  document.querySelectorAll(sel + ' .au-eye').forEach(b => { b.innerHTML = ICON.eyeOff; });
+  document.querySelectorAll(sel + ' input[type=text]').forEach(i => { i.type = 'password'; });
+}
+
+/* ---------- Profil adatai ---------- */
+let pf = null;   // { img: kép (data URL) vagy null }
+function paintPf() {
+  const el = $('pfImg');
+  if (pf.img) { el.style.backgroundImage = 'url("' + pf.img + '")'; el.innerHTML = ''; }
+  else { el.style.backgroundImage = 'none'; el.innerHTML = ICON.user; }
+}
+function openProfile() {
+  pf = { img: me.avatar || null };
+  $('pfName').value = me.name || me.username;
+  $('pfUser').textContent = '@' + me.username;
+  paintPf();
+  $('profBack').style.display = 'flex';
+  setTimeout(() => $('pfName').focus(), 0);
+}
+$('pfPick').onclick = () => $('pfFile').click();
+$('pfRem').onclick = () => { if (pf) { pf.img = null; paintPf(); } };
+$('pfFile').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f || !pf) return;
+  try { pf.img = await fileToSquare(f, 160); paintPf(); }
+  catch (err) { toast(err.message, true); }
 };
+$('pfSave').onclick = async () => {
+  const name = $('pfName').value.trim().slice(0, 40);
+  if (!name) { toast('Adj meg egy nevet.', true); return; }
+  $('pfSave').disabled = true;
+  try {
+    const { error } = await sb.from('profiles').update({ display_name: name, avatar: pf.img }).eq('id', me.id);
+    if (error) throw error;
+    me.name = name; me.avatar = pf.img;
+    updateAvatar();
+    closeSettings();
+    toast('Profil elmentve');
+  } catch (e) {
+    toast('A mentés nem sikerült: ' + (e.message || e), true);
+  } finally {
+    $('pfSave').disabled = false;
+  }
+};
+$('pfName').addEventListener('keydown', e => { if (e.key === 'Enter') $('pfSave').click(); });
+
+/* ---------- Jelszó módosítása ---------- */
+const pwErr = msg => { $('pwErr').textContent = msg || ''; };
+function openPwDialog() {
+  ['pwOld', 'pwNew', 'pwNew2'].forEach(id => { $(id).value = ''; });
+  resetEyes('#pwBack');
+  pwErr('');
+  $('pwBack').style.display = 'flex';
+  setTimeout(() => $('pwOld').focus(), 0);
+}
+async function pwSave() {
+  const o = $('pwOld').value, n = $('pwNew').value, n2 = $('pwNew2').value;
+  if (!o || !n || !n2) { pwErr('Töltsd ki mindhárom mezőt.'); return; }
+  if (n.length < 6) { pwErr('Az új jelszó legalább 6 karakter legyen.'); return; }
+  if (n !== n2) { pwErr('A két új jelszó nem egyezik.'); return; }
+  if (n === o) { pwErr('Az új jelszó legyen más, mint a jelenlegi.'); return; }
+  $('pwSave').disabled = true;
+  try {
+    const chk = await sb.auth.signInWithPassword({ email: me.email, password: o });
+    if (chk.error) throw new Error('A jelenlegi jelszó hibás.');
+    const { error } = await sb.auth.updateUser({ password: n });
+    if (error) throw error;
+    closeSettings();
+    toast('A jelszavad megváltozott.');
+  } catch (e) {
+    pwErr(e.message || String(e));
+  } finally {
+    $('pwSave').disabled = false;
+  }
+}
+$('pwSave').onclick = pwSave;
+['pwOld', 'pwNew', 'pwNew2'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') pwSave(); }));
+
+/* ---------- Fiók törlése ---------- */
+const delErr = msg => { $('delErr').textContent = msg || ''; };
+function openDelDialog() {
+  $('delPass').value = '';
+  resetEyes('#delBack');
+  delErr('');
+  $('delBack').style.display = 'flex';
+  setTimeout(() => $('delPass').focus(), 0);
+}
+async function delGo() {
+  const p = $('delPass').value;
+  if (!p) { delErr('Add meg a jelszavad.'); return; }
+  if (!confirm('Biztosan véglegesen törlöd a fiókodat? Ez nem vonható vissza.')) return;
+  $('delGo').disabled = true;
+  try {
+    const chk = await sb.auth.signInWithPassword({ email: me.email, password: p });
+    if (chk.error) throw new Error('A jelszó hibás.');
+    const { error } = await sb.rpc('delete_my_account');
+    if (error) throw error;
+    const id = me.id;
+    try { localStorage.removeItem('spx_hist_' + id); localStorage.removeItem('spx_legacy_' + id); } catch {}
+    try { await sb.auth.signOut(); } catch {}
+    closeSettings();
+    afterSignOut();
+    toast('A fiókod törölve lett.');
+  } catch (e) {
+    delErr(e.message || String(e));
+  } finally {
+    $('delGo').disabled = false;
+  }
+}
+$('delGo').onclick = delGo;
+$('delPass').addEventListener('keydown', e => { if (e.key === 'Enter') delGo(); });
 
 /* ---------- mentés, gyűjtemények ---------- */
 function saveTrack(t) {
@@ -1533,7 +1522,7 @@ function scheduleUserSearch(q) {
   userTimer = setTimeout(async () => {
     const clean = q.replace(/[%_,()*]/g, '');
     if (clean.length < 2) return;
-    const { data, error } = await sb.from('profiles').select('id, username, display_name')
+    const { data, error } = await sb.from('profiles').select('id, username, display_name, avatar')
       .or('username.ilike.*' + clean + '*,display_name.ilike.*' + clean + '*').neq('id', me.id).limit(8);
     if ($('search').value.trim() !== q) return;
     userRes = { q, items: error ? [] : (data || []) };
@@ -1544,17 +1533,17 @@ function userCard(u) {
   const name = u.display_name || u.username;
   const card = document.createElement('div');
   card.className = 'card ucard';
-  card.appendChild(avatarEl(name, 'uav'));
+  card.appendChild(avatarEl(name, 'uav', u.avatar));
   card.insertAdjacentHTML('beforeend', '<div class="t"></div><div class="a"></div>');
   card.querySelector('.t').textContent = name;
   card.querySelector('.a').textContent = 'Profil • @' + u.username;
-  card.onclick = () => openUser(u.id, u.username, name);
+  card.onclick = () => openUser(u.id, u.username, name, u.avatar);
   return card;
 }
 
-async function openUser(id, username, name) {
+async function openUser(id, username, name, avatar) {
   view = 'user:' + id;
-  userCache[id] = { id, username, name: name || username, lists: null, err: null };
+  userCache[id] = { id, username, name: name || username, avatar: avatar || null, lists: null, err: null };
   $('search').value = '';
   webSeq++; resetWeb();
   userRes = { q: '', items: [] };
@@ -1581,7 +1570,7 @@ function renderUserPage(c, id) {
   const cov = document.createElement('div');
   cov.className = 'pl-cover round';
   cov.style.cursor = 'default';
-  cov.appendChild(avatarEl(u.name, 'uav'));
+  cov.appendChild(avatarEl(u.name, 'uav', u.avatar));
   const info = document.createElement('div');
   info.className = 'pl-info';
   info.innerHTML = '<div class="pl-kind">Profil</div><h1 class="pl-title"></h1><div class="pl-meta"></div>';
