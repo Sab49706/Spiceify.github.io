@@ -623,7 +623,12 @@ let queue = [], qi = -1, qAdded = 0;
 let shuffle = false, repeat = 0; // repeat: 0 ki, 1 összes, 2 egy szám
 let seeking = false;
 let eng = null, playing = false, curDur = 0, curPos = 0;
-const V = { vol: 0.8, muted: false };
+const V = { vol: 1, muted: false };
+try {
+  const sv = JSON.parse(localStorage.getItem('spx_vol') || 'null');
+  if (sv && typeof sv.v === 'number') { V.vol = Math.min(1, Math.max(0, sv.v)); V.muted = !!sv.m; }
+} catch {}
+function saveVol() { try { localStorage.setItem('spx_vol', JSON.stringify({ v: V.vol, m: V.muted })); } catch {} }
 
 let me = null;                   // bejelentkezett felhasználó { id, email, username }
 let guest = false;
@@ -2764,8 +2769,8 @@ function applyVol() {
   if (eng && E[eng] && E[eng].vol) E[eng].vol(v);
   updateVolIcon();
 }
-vol.addEventListener('input', () => { V.vol = +vol.value; V.muted = false; applyVol(); });
-$('mute').onclick = () => { V.muted = !V.muted; if (!V.muted && V.vol === 0) V.vol = 0.5; applyVol(); };
+vol.addEventListener('input', () => { V.vol = +vol.value; V.muted = false; applyVol(); saveVol(); });
+$('mute').onclick = () => { V.muted = !V.muted; if (!V.muted && V.vol === 0) V.vol = 0.5; applyVol(); saveVol(); };
 applyVol();
 
 /* ---------- billentyűk ---------- */
