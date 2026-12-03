@@ -12,11 +12,11 @@
   body {
     margin:0; height:100vh; background:#000; color:#fff;
     font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-    display:grid; grid-template-rows:64px 1fr 90px; grid-template-columns:320px 1fr; gap:8px; padding:8px;
+    display:grid; grid-template-rows:64px 1fr var(--fh,90px); grid-template-columns:var(--lw,320px) 1fr; gap:8px; padding:8px;
   }
   body.c { grid-template-columns:72px 1fr; }
-  body.q { grid-template-columns:320px 1fr 300px; }
-  body.c.q { grid-template-columns:72px 1fr 300px; }
+  body.q { grid-template-columns:var(--lw,320px) 1fr var(--qw,300px); }
+  body.c.q { grid-template-columns:72px 1fr var(--qw,300px); }
   button { font-family:inherit; }
   svg { display:block; }
 
@@ -39,9 +39,9 @@
   #libSearch { display:none; flex:1; background:#242424; border:0; border-radius:4px; color:#fff; padding:8px 10px; outline:0; font-size:14px; min-width:0; }
   .lib-search.open #libSearch { display:block; }
   body.c .lib-head { flex-direction:column; margin:0 0 12px; gap:12px; }
-  body.c .lib-head h2, body.c .pill .lbl, body.c .lib-search, body.c .infocard, body.c .row .info, body.c .hidlink { display:none; }
+  body.c .lib-head h2, body.c .pill .lbl, body.c .lib-search, body.c .infocard, body.c #lib .row .info, body.c .hidlink { display:none; }
   body.c .pill { width:40px; height:40px; padding:0; justify-content:center; border-radius:50%; }
-  body.c .row { justify-content:center; padding:6px 0; }
+  body.c #lib .row { justify-content:center; padding:6px 0; }
 
   .pill { display:flex; align-items:center; gap:8px; background:#242424; color:#fff; border:0; border-radius:500px; padding:8px 14px; font-weight:700; font-size:14px; cursor:pointer; }
   .pill:hover { background:#2f2f2f; transform:scale(1.03); }
@@ -152,7 +152,7 @@
 
   /* beágyazott lejátszók */
   #embed { position:fixed; left:-10000px; top:0; width:320px; pointer-events:none; display:none; }
-  #embed.vis { left:auto; top:auto; right:16px; bottom:106px; pointer-events:auto; z-index:40; border-radius:12px; overflow:hidden; box-shadow:0 16px 24px rgba(0,0,0,.5); }
+  #embed.vis { left:auto; top:auto; right:16px; bottom:calc(var(--fh,90px) + 16px); pointer-events:auto; z-index:40; border-radius:12px; overflow:hidden; box-shadow:0 16px 24px rgba(0,0,0,.5); }
   #embed.vis.mini { right:0; bottom:0; width:1px; height:1px; border-radius:0; box-shadow:none; pointer-events:none; }
   #embed > div { display:none; }
   #embed iframe { display:block; border:0; }
@@ -175,7 +175,7 @@
   #menu.flip .sub { left:auto; right:100%; }
 
   /* Felvétel műsorlistára */
-  #plModal { position:fixed; left:16px; bottom:106px; width:300px; max-height:60vh; display:none; flex-direction:column; background:#282828; border-radius:8px; padding:12px; box-shadow:0 16px 24px rgba(0,0,0,.5); z-index:55; }
+  #plModal { position:fixed; left:16px; bottom:calc(var(--fh,90px) + 16px); width:300px; max-height:60vh; display:none; flex-direction:column; background:#282828; border-radius:8px; padding:12px; box-shadow:0 16px 24px rgba(0,0,0,.5); z-index:55; }
   .pm-title { font-size:13px; font-weight:700; color:var(--muted); margin:2px 4px 10px; }
   .pm-search { display:flex; align-items:center; gap:8px; background:#3a3a3a; border-radius:4px; padding:0 10px; height:36px; color:var(--muted); margin-bottom:8px; }
   .pm-search input { background:none; border:0; outline:0; color:#fff; width:100%; font-size:14px; }
@@ -294,7 +294,28 @@
   .pf-name { background:#3e3e3e; border-color:transparent; }
   .pf-user { color:var(--muted); font-size:13px; }
   .pf-side .wbtn { align-self:flex-end; margin-top:8px; }
-  #toast { position:fixed; bottom:110px; left:50%; transform:translateX(-50%); background:var(--green); color:#000; padding:10px 18px; border-radius:6px; font-weight:600; font-size:14px; display:none; z-index:100; max-width:80vw; }
+    .rz { position:fixed; width:12px; cursor:col-resize; z-index:35; touch-action:none; }
+  #rzQ { display:none; }
+  .rz::after { content:""; position:absolute; left:5px; top:0; bottom:0; width:2px; background:transparent; transition:background .15s; }
+  .rz:hover::after, .rz.on::after { background:rgba(255,255,255,.35); }
+  body.rzing { cursor:col-resize; user-select:none; }
+  .q-shuf { display:flex; align-items:flex-start; gap:10px; background:#242424; border-radius:8px; padding:10px 12px; margin:0 4px 8px; font-size:13px; color:#d0d0d0; }
+  .q-shuf .qs-ic { color:var(--green); display:flex; margin-top:1px; flex-shrink:0; }
+  .q-shuf .qs-t { flex:1; }
+  .q-shuf .qs-btn { background:none; border:1px solid #727272; color:#fff; border-radius:500px; padding:4px 10px; font-weight:700; font-size:12px; cursor:pointer; flex-shrink:0; }
+  .q-shuf .qs-btn:hover { border-color:#fff; }
+  @media (max-width:800px) { .rz, #rzF { display:none !important; } }
+    #rzF { position:fixed; height:12px; cursor:row-resize; z-index:35; touch-action:none; }
+  #rzF::after { content:""; position:absolute; top:5px; left:0; right:0; height:2px; background:transparent; transition:background .15s; }
+  #rzF:hover::after, #rzF.on::after { background:rgba(255,255,255,.35); }
+  body.rzing-y { cursor:row-resize; user-select:none; }
+  .now .cover.xs { width:calc(var(--fh,90px) - 34px); height:calc(var(--fh,90px) - 34px); }
+  .now .t { font-size:clamp(14px, calc(var(--fh,90px) * .16), 24px); }
+  .now .a { font-size:clamp(12px, calc(var(--fh,90px) * .13), 18px); }
+  .ctrl .ibtn svg { width:clamp(20px, calc(var(--fh,90px) * .22), 32px); height:clamp(20px, calc(var(--fh,90px) * .22), 32px); }
+  #play { width:clamp(32px, calc(var(--fh,90px) * .36), 60px); height:clamp(32px, calc(var(--fh,90px) * .36), 60px); }
+  #play svg { width:clamp(16px, calc(var(--fh,90px) * .2), 30px); height:clamp(16px, calc(var(--fh,90px) * .2), 30px); }
+  #toast { position:fixed; bottom:calc(var(--fh,90px) + 20px); left:50%; transform:translateX(-50%); background:var(--green); color:#000; padding:10px 18px; border-radius:6px; font-weight:600; font-size:14px; display:none; z-index:100; max-width:80vw; }
   #toast.err { background:#ff6b6b; }
 
   /* gyűjtemény- és profiloldal */
@@ -531,7 +552,9 @@
   <div id="scBox"></div>
   <div id="spBox"><div id="spHost"></div></div>
 </div>
-
+<div class="rz" id="rzL" title="Húzd az átméretezéshez"></div>
+<div class="rz" id="rzQ" title="Húzd az átméretezéshez"></div>
+<div id="rzF" title="Húzd a magasság állításához"></div>
 <div id="menu"></div>
 <div id="toast"></div>
 
@@ -1790,7 +1813,9 @@ $('addBtn').onclick = e => {
   const t = byId(curId());
   if (!t) { toast('Előbb játssz le egy számot.', true); return; }
   hideMenu();
-  openAddModal(t);
+  const saved = playlists.some(p => !p.ext && p.ids.includes(t.id));
+  if (!saved) { toggleFav(t); return; }   // először: Kedvelt Dalok (létrehozza, ha még nincs)
+  openAddModal(t);                         // ha már van valahol: a menü
 };
 document.addEventListener('click', e => {
   hideMenu();
@@ -1902,12 +1927,12 @@ function plIdsNow(p) {
 }
 function isPlayingPl(p) {
   const ids = plIdsNow(p);
-  return playing && qi >= 0 && ids.length > 0 && queue.length === ids.length && ids.every((x, i) => queue[i] === x);
+  return playing && ids.length > 0 && sameQueue(ids);
 }
 async function togglePlayPlaylist(p) {
   const ids = await playlistIds(p);
   if (!ids.length) { toast('Ez a lista üres.', true); return; }
-  const same = qi >= 0 && queue.length === ids.length && ids.every((x, i) => queue[i] === x);
+  const same = sameQueue(ids);
   if (same) { if (playing) E[eng].pause(); else E[eng].play(); return; }
   const start = (shuffle && ids.length > 1) ? ids[Math.floor(Math.random() * ids.length)] : ids[0];
   playTrack(start, ids);
@@ -2147,6 +2172,27 @@ function setShuffle(b) {
   shuffle = b;
   $('shuffle').classList.toggle('on', b);
   document.querySelectorAll('.js-shuffle').forEach(el => el.classList.toggle('on', b));
+  if (qi >= 0 && queue.length > 1) {
+    const cur = queue[qi];
+    if (b) {
+      queueOrig = queue.slice();
+      const keep = queue.slice(qi + 1, qi + 1 + qAdded);   // a kézzel "Műsorra tűzött" számok a helyükön maradnak
+      const rest = queue.filter((x, i) => i !== qi && !(i > qi && i <= qi + qAdded));
+      queue = [cur, ...keep, ...shuffled(rest)];
+      qi = 0;
+    } else if (queueOrig) {
+      const have = new Set(queue);
+      const extras = queue.slice(qi + 1, qi + 1 + qAdded);
+      const base = queueOrig.filter(x => have.has(x) && !extras.includes(x));
+      if (!base.includes(cur)) base.unshift(cur);
+      const at = base.indexOf(cur);
+      queue = base.slice(0, at + 1).concat(extras, base.slice(at + 1));
+      qi = at;
+      queueOrig = null;
+    }
+  } else if (!b) queueOrig = null;
+  renderQueue();
+  syncPlBtn(); syncPlBtns();
 }
 function syncPlBtn() {
   const pb = document.querySelector('.pl-play');
@@ -2219,7 +2265,7 @@ function renderPlaylistPage(c, pl) {
   const pb = document.createElement('button');
   pb.className = 'pl-play';
   pb.title = 'Lejátszás';
-  pb._same = () => qi >= 0 && queue.length === ids.length && ids.every((id, i) => queue[i] === id);
+  pb._same = () => sameQueue(ids);
   pb.onclick = () => {
     if (!ids.length) return;
     if (pb._same()) { if (playing) E[eng].pause(); else E[eng].play(); return; }
@@ -2371,6 +2417,14 @@ function renderQueue() {
   box.innerHTML = '';
   if (!document.body.classList.contains('q')) return;
   if (qi < 0) { box.innerHTML = '<div class="label">Nincs lejátszás alatt szám.</div>'; return; }
+  if (shuffle) {
+    const n = document.createElement('div');
+    n.className = 'q-shuf';
+    n.innerHTML = '<span class="qs-ic"></span><span class="qs-t">Keverés be van kapcsolva: a számok az alábbi véletlenszerű sorrendben következnek.</span><button class="qs-btn">Újrakeverés</button>';
+    n.querySelector('.qs-ic').innerHTML = ICON.shuffle;
+    n.querySelector('.qs-btn').onclick = reshuffleRest;
+    box.appendChild(n);
+  }
   const addRow = (id, idx) => {
     const t = byId(id); if (!t) return;
     const row = document.createElement('div');
@@ -2388,11 +2442,10 @@ function renderQueue() {
   box.insertAdjacentHTML('beforeend', '<div class="label">Műsoron</div>');
   addRow(queue[qi], qi);
   if (qi < queue.length - 1) {
-    box.insertAdjacentHTML('beforeend', '<div class="label">Következő</div>');
+    box.insertAdjacentHTML('beforeend', '<div class="label">Következő' + (shuffle ? ' • keverve' : '') + '</div>');
     queue.forEach((id, i) => { if (i > qi) addRow(id, i); });
   }
 }
-
 function refreshAddBtn() {
   const t = byId(curId());
   const saved = !!t && playlists.some(p => p.ids.includes(t.id));
@@ -2679,8 +2732,11 @@ $('spToggle').onclick = spBigToggle;
 
 /* ---------- lejátszásvezérlés ---------- */
 function playTrack(id, list) {
-  queue = (list && list.length ? list : [id]).filter(x => byId(x));
-  if (!queue.includes(id)) queue = [id];
+  let q = (list && list.length ? list : [id]).filter(x => byId(x));
+  if (!q.includes(id)) q = [id];
+  queueOrig = shuffle ? q.slice() : null;
+  if (shuffle && q.length > 1) q = [id, ...shuffled(q.filter(x => x !== id))];
+  queue = q;
   qi = queue.indexOf(id);
   qAdded = 0;
   loadCurrent();
@@ -2705,11 +2761,17 @@ function ended() {
 function next(manual) {
   if (!queue.length) return;
   if (manual && queue.length === 1 && isSpContainer(byId(curId()))) { toast('A Spotify listában a Spotify lejátszóban léphetsz a számok között.'); return; }
-  if (shuffle && queue.length > 1) {
-    let r; do { r = Math.floor(Math.random() * queue.length); } while (r === qi);
-    qi = r; qAdded = 0;
-  } else if (qi < queue.length - 1) { qi++; if (qAdded > 0) qAdded--; }
-  else if (manual || repeat === 1) { qi = 0; qAdded = 0; }
+  if (qi < queue.length - 1) { qi++; if (qAdded > 0) qAdded--; }
+  else if (manual || repeat === 1) {
+    qAdded = 0;
+    if (shuffle && queue.length > 2) {   // új kör: újrakeverjük, az utoljára játszott szám ne legyen az első
+      const last = queue[qi];
+      const q2 = shuffled(queue);
+      if (q2[0] === last) q2.push(q2.shift());
+      queue = q2;
+    }
+    qi = 0;
+  }
   else { if (eng) E[eng].pause(); return; }
   loadCurrent();
 }
@@ -2802,6 +2864,120 @@ document.addEventListener('keydown', e => {
     return orig.apply(this, args);
   };
 });
+/* ---------- átméretezhető panelek (a szélüket húzva), a méretek a böngészőben maradnak ---------- */
+let LW = 320, QW = 300;
+try {
+  const a = +localStorage.getItem('spx_lw'), b = +localStorage.getItem('spx_qw');
+  if (a >= 240 && a <= 560) LW = a;
+  if (b >= 240 && b <= 560) QW = b;
+  if (localStorage.getItem('spx_qopen') === '1') { document.body.classList.add('q'); $('queueBtn').classList.add('on'); }
+} catch {}
+document.documentElement.style.setProperty('--lw', LW + 'px');
+document.documentElement.style.setProperty('--qw', QW + 'px');
+
+const savePanel = () => { try { localStorage.setItem('spx_lw', Math.round(LW)); localStorage.setItem('spx_qw', Math.round(QW)); } catch {} };
+function placeRz() {
+  const L = $('lib').getBoundingClientRect(), a = $('rzL');
+  a.style.left = (L.right - 2) + 'px'; a.style.top = L.top + 'px'; a.style.height = L.height + 'px';
+  const b = $('rzQ');
+  if (document.body.classList.contains('q')) {
+    const Q = $('queue').getBoundingClientRect();
+    b.style.display = 'block'; b.style.left = (Q.left - 10) + 'px'; b.style.top = Q.top + 'px'; b.style.height = Q.height + 'px';
+  } else b.style.display = 'none';
+}
+function dragPanel(el, onMove) {
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('on'); document.body.classList.add('rzing');
+    const mv = ev => { onMove(ev.clientX); placeRz(); };
+    const up = () => {
+      el.removeEventListener('pointermove', mv);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+      el.classList.remove('on'); document.body.classList.remove('rzing');
+      savePanel(); placeRz();
+    };
+    el.addEventListener('pointermove', mv);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+  });
+}
+const maxPanel = other => Math.max(240, Math.min(560, innerWidth - 16 - 16 - other - 340));
+dragPanel($('rzL'), x => {
+  const w = x - 8, cl = document.body.classList;
+  if (w < 150) { if (!cl.contains('c')) setCollapsed(true); return; }
+  if (cl.contains('c')) setCollapsed(false);
+  LW = Math.min(maxPanel(cl.contains('q') ? QW : 0), Math.max(240, w));
+  document.documentElement.style.setProperty('--lw', LW + 'px');
+});
+dragPanel($('rzQ'), x => {
+  const w = innerWidth - 8 - x;
+  QW = Math.min(maxPanel(document.body.classList.contains('c') ? 72 : LW), Math.max(240, w));
+  document.documentElement.style.setProperty('--qw', QW + 'px');
+});
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(placeRz);
+  ro.observe($('lib')); ro.observe($('queue')); ro.observe(document.body);
+}
+window.addEventListener('resize', placeRz);
+setTimeout(placeRz, 0);
+const saveQOpen = () => { try { localStorage.setItem('spx_qopen', document.body.classList.contains('q') ? '1' : '0'); } catch {} };
+$('queueBtn').addEventListener('click', saveQOpen);
+$('qClose').addEventListener('click', saveQOpen);
+/* ---------- az alsó lejátszó magassága (a felső szélét húzva), a böngészőben marad ---------- */
+let FH = 90;
+try { const f = +localStorage.getItem('spx_fh'); if (f >= 72 && f <= 220) FH = f; } catch {}
+document.documentElement.style.setProperty('--fh', FH + 'px');
+function placeRzF() {
+  const F = document.querySelector('footer').getBoundingClientRect(), h = $('rzF');
+  h.style.left = F.left + 'px'; h.style.width = F.width + 'px'; h.style.top = (F.top - 10) + 'px';
+}
+$('rzF').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const el = $('rzF');
+  el.setPointerCapture(e.pointerId);
+  el.classList.add('on'); document.body.classList.add('rzing-y');
+  const y0 = e.clientY, h0 = FH;
+  const maxH = Math.max(72, Math.min(220, innerHeight - 64 - 40 - 200));
+  const mv = ev => {
+    FH = Math.max(72, Math.min(maxH, h0 + (y0 - ev.clientY)));
+    document.documentElement.style.setProperty('--fh', FH + 'px');
+    placeRzF(); placeRz();
+  };
+  const up = () => {
+    el.removeEventListener('pointermove', mv);
+    el.removeEventListener('pointerup', up);
+    el.removeEventListener('pointercancel', up);
+    el.classList.remove('on'); document.body.classList.remove('rzing-y');
+    try { localStorage.setItem('spx_fh', Math.round(FH)); } catch {}
+    placeRzF(); placeRz();
+  };
+  el.addEventListener('pointermove', mv);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+});
+if (window.ResizeObserver) new ResizeObserver(placeRzF).observe(document.querySelector('footer'));
+window.addEventListener('resize', placeRzF);
+setTimeout(placeRzF, 0);
+/* ---------- keverés: valódi, rögzített sorrend a Műsorban ---------- */
+let queueOrig = null;   // az eredeti sorrend, amíg a keverés be van kapcsolva
+function shuffled(a) {
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+  return r;
+}
+function sameQueue(ids) {
+  const base = queueOrig || queue;
+  return qi >= 0 && base.length === ids.length && ids.every((id, i) => base[i] === id);
+}
+function reshuffleRest() {
+  if (qi < 0) return;
+  const head = queue.slice(0, qi + 1 + qAdded), tail = queue.slice(qi + 1 + qAdded);
+  queue = head.concat(shuffled(tail));
+  renderQueue();
+  toast('Újrakevertem a következő számokat.');
+}
 /* ---------- indulás ---------- */
 (async function init() {
   try { setCollapsed(localStorage.getItem('lib_c') === '1'); } catch { setCollapsed(false); }
